@@ -81,20 +81,6 @@
 
 .wallet img { width: 1rem; height: 1rem; image-rendering: pixelated; }
 .wallet-n { min-width: 1ch; font-variant-numeric: tabular-nums; }
-.wallet.bump { animation: bump 0.3s steps(3, end); }
-
-.wallet-plus {
-  position: absolute;
-  left: 50%;
-  top: -0.2rem;
-  font-size: 1rem;
-  color: var(--p-green);
-  text-shadow: 2px 2px 0 var(--p-navy);
-  pointer-events: none;
-  animation: float-up 0.9s steps(6, end) forwards;
-}
-
-.wallet-plus.minus { color: var(--p-red); }
 
 .px-icon {
   display: block;
@@ -120,7 +106,27 @@
 #theme-toggle { margin: 0; }
 
 /* ---------- Title screen extras ---------- */
-.title-screen { touch-action: manipulation; }
+/* No double-tap zoom, no text selection or callouts when tapping to jump */
+.title-screen,
+.game-over { touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.title-screen .player-bio { -webkit-user-select: text; user-select: text; }
+
+/* Live weather / holiday line under the start button */
+.has-garland > .game-hud { top: 2.1rem; }
+
+.start-env {
+  max-width: 34rem;
+  text-wrap: balance;
+  margin: 0.15rem 0 0;
+  font-family: var(--pixel);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: right;
+  color: var(--p-cream);
+  text-shadow: 1px 1px 0 var(--p-navy);
+}
+
+:root[data-theme="light"] .start-env { color: var(--p-navy); text-shadow: 1px 1px 0 rgb(255 255 255 / 0.6); }
 
 .player-tag {
   display: inline-block;
@@ -348,29 +354,13 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.2rem 0.55rem;
+  padding: 0.1rem 0.5rem;
+  font-family: var(--pixel);
   color: var(--p-cream);
   background: var(--p-plum);
-  border: 2px solid var(--ink);
 }
 
 .secret-chip img { image-rendering: pixelated; }
-
-.level-end {
-  display: flex;
-  align-items: center;
-  gap: 0.8rem;
-  margin-bottom: 1.5rem;
-  padding: 0.8rem 1rem;
-  font-size: 1rem;
-  color: var(--text-2);
-  background: var(--surface);
-  border: 2px solid var(--ink);
-}
-
-.level-end img { flex: none; image-rendering: pixelated; }
-.level-end p { margin: 0; }
-.level-end b { font-family: var(--pixel); color: var(--ink); }
 
 .paginav a span:last-child { display: block; margin-top: 0.2rem; }
 .paginav img { display: inline; vertical-align: baseline; image-rendering: pixelated; }
@@ -424,7 +414,6 @@
 
 /* Opening: the panel switches off like an old TV */
 .vault.opening { animation: tv-off 0.6s steps(6, end) forwards; }
-.post-content.revealed { animation: drop 0.5s 0.4s steps(5, end) both; }
 
 .shake { animation: shake 0.4s steps(4, end); }
 
@@ -546,6 +535,41 @@
 
 .earn-list a { color: var(--link); text-decoration: underline 2px; text-underline-offset: 0.2em; }
 
+/* Shop header stats and section nav */
+.shop-stats { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; }
+.shop-collection { font-variant-numeric: tabular-nums; }
+
+.shop-nav {
+  position: sticky;
+  top: calc(2.2rem + 1.5rem);
+  z-index: 5;
+  display: flex;
+  gap: 0.5rem;
+  margin: 0 0 0.5rem;
+  padding: 0.6rem 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: var(--bg);
+}
+
+.shop-nav::-webkit-scrollbar { display: none; }
+
+.shop-nav a {
+  flex: none;
+  padding: 0.3rem 0.7rem;
+  font-family: var(--pixel);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 0 var(--shadow);
+}
+
+.shop-nav a:hover { background: var(--hl); color: var(--p-navy); }
+.shop-nav a:active { transform: translate(3px, 3px); box-shadow: none; }
+.shop-section .screen-heading { scroll-margin-top: 8rem; }
+
 /* ---------- 404: a playable game over ---------- */
 .game-over {
   --ts-pad: clamp(2rem, 1.5rem + 3vw, 4rem);
@@ -565,6 +589,7 @@
 .game-over-actions { grid-area: actions; display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1.5rem; }
 .game-over .press-start { animation: none; font-size: 1.05rem; }
 .game-over .game-hud { top: 0.75rem; }
+.game-over.has-garland .game-hud { top: 2.1rem; }
 
 /* ---------- Pixel confetti ---------- */
 .confetti {
@@ -598,16 +623,46 @@ html.pal-virtual[data-theme] {
   --hl: #ff2020; --logo: #ff2020; --logo-s1: #660000; --logo-s2: #330000; --code-bg: #0a0000; --code-text: #ff3030;
 }
 
+html.pal-paper,
+html.pal-paper[data-theme] {
+  --p-navy: #1a1a1a; --p-plum: #5c5649; --p-forest: #3d3a33; --p-brown: #5c5649; --p-slate: #5c5649;
+  --p-silver: #d9d2c3; --p-cream: #f4efe6; --p-red: #1a1a1a; --p-orange: #5c5649; --p-yellow: #e8dcc0;
+  --p-green: #cfc6b0; --p-blue: #d9d2c3; --p-lavender: #8a8373; --p-pink: #d9d2c3; --p-peach: #e8dcc0;
+  --bg: #f4efe6; --surface: #fbf8f2; --surface-2: #e9e2d3; --ink: #1a1a1a; --text-body: #1f1f1f;
+  --text-2: #3d3a33; --text-3: #6b6557; --line: #d9d2c3; --shadow: #1a1a1a; --link: #1a1a1a;
+  --hl: #e8dcc0; --logo: #1a1a1a; --logo-s1: #d9d2c3; --logo-s2: #8a8373; --code-bg: #1a1a1a; --code-text: #f4efe6;
+}
+
+html.pal-sunset,
+html.pal-sunset[data-theme] {
+  --p-navy: #1e0f2a; --p-plum: #6b2d5c; --p-forest: #8a3a5c; --p-brown: #a8485a; --p-slate: #4a2a52;
+  --p-silver: #d8b8c8; --p-cream: #ffe9d6; --p-red: #f0506a; --p-orange: #f0785a; --p-yellow: #ffc46b;
+  --p-green: #ff9a6b; --p-blue: #b07ad8; --p-lavender: #9a6aa8; --p-pink: #ff8ab0; --p-peach: #ffcfa8;
+  --bg: #2b1638; --surface: #3a1f4a; --surface-2: #4e2a5e; --ink: #ffe9d6; --text-body: #f5ddd0;
+  --text-2: #e8c4c0; --text-3: #c8a0b0; --line: #5e3a6e; --shadow: #140a1c; --link: #ffc46b;
+  --hl: #ffc46b; --logo: #ffc46b; --logo-s1: #f0506a; --logo-s2: #6b2d5c; --code-bg: #1e0f2a; --code-text: #ffe9d6;
+}
+
+html.pal-paper :is(.scene canvas, .item-art) { filter: grayscale(1) sepia(0.25) contrast(1.05); }
+html.pal-sunset :is(.scene canvas) { filter: sepia(0.35) hue-rotate(-25deg) saturate(1.2); }
 html.pal-gameboy :is(.scene canvas, .post-content img, .item-art) { filter: grayscale(1) sepia(1) saturate(2.5) hue-rotate(45deg) brightness(0.8); }
 html.pal-virtual :is(.scene canvas, .post-content img, .item-art) { filter: grayscale(1) sepia(1) saturate(9) hue-rotate(-50deg) brightness(0.85); }
 
-/* ---------- Iris wipe between pages, like an old platformer ---------- */
+/* ---------- Page transitions ----------
+   Mouse: an iris wipe like an old platformer. Touch screens: a quick plain crossfade. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
+}
 
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
   ::view-transition { background: #000; }
   ::view-transition-old(root) { animation: iris-out 0.3s steps(6, end) both; }
   ::view-transition-new(root) { animation: iris-in 0.4s 0.25s steps(8, end) both; }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: none) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation-duration: 0.12s; }
 }
 
 /* ---------- Mobile ---------- */
@@ -624,6 +679,8 @@ html.pal-virtual :is(.scene canvas, .post-content img, .item-art) { filter: gray
   .logo a { white-space: nowrap; }
 
   .title-screen > .game-hud { font-size: 0.85rem; gap: 0.25rem 0.75rem; top: 0.5rem; }
+  .title-screen.has-garland > .game-hud { top: 1.6rem; }
+  .start-env { text-align: left; font-size: 0.85rem; }
   .start-hint { font-size: 0.8rem; }
   .game-msg-text { font-size: 0.85rem; }
   .game-msg[data-kind="over"] .game-msg-text { font-size: 0.8rem; }
@@ -654,6 +711,13 @@ html.pal-virtual :is(.scene canvas, .post-content img, .item-art) { filter: gray
   animation: blink 0.6s steps(1, end) infinite;
 }
 
+.hud-wx {
+  padding: 0 0.35rem;
+  color: var(--p-navy) !important;
+  text-shadow: none !important;
+  background: var(--p-blue);
+}
+
 .game-msg[data-kind="level"] .game-msg-text { background: var(--p-blue); font-size: 1.4rem; animation: pop 0.25s steps(3, end) both; }
 .game-msg[data-kind="combo"] .game-msg-text { background: var(--p-orange); animation: bump 0.3s steps(3, end); }
 .game-msg[data-kind="power"] .game-msg-text { background: var(--p-pink); font-size: 1.3rem; animation: pop 0.25s steps(3, end) both; }
@@ -664,9 +728,9 @@ html.pal-virtual :is(.scene canvas, .post-content img, .item-art) { filter: gray
   .hint-touch { display: inline; }
 }
 
-/* No scrolling or zooming the page by accident while a run is on */
+/* During a run, taps jump but a vertical swipe still scrolls the page (the run pauses itself) */
 .title-screen.is-playing,
-.game-over.is-playing { touch-action: none; }
+.game-over.is-playing { touch-action: pan-y; }
 
 /* ---------- Click sparks ---------- */
 .spark {
@@ -689,12 +753,6 @@ html.pal-virtual :is(.scene canvas, .post-content img, .item-art) { filter: gray
 }
 
 .spark i:nth-child(even) { background: var(--p-pink); }
-
-/* ---------- Stepped scroll reveals (classes added by game.js) ---------- */
-.rv:not(.in) { opacity: 0; }
-.rv.in { animation: rv-in 0.5s var(--rv-d, 0s) steps(5, end) both; }
-.screen-heading.in::before { animation: turn 0.5s steps(4, end); }
-.post-content h2.in::before { animation: pop 0.35s 0.2s steps(3, end) both; }
 
 /* ---------- Buttons: a pixel glint runs across on hover ---------- */
 .btn,
@@ -728,16 +786,6 @@ html.pal-virtual :is(.scene canvas, .post-content img, .item-art) { filter: gray
   to { transform: translate(calc(var(--dx) * 22px), calc(var(--dy) * 22px)); opacity: 0; }
 }
 
-@keyframes rv-in {
-  from { opacity: 0; transform: translateY(18px); }
-  to { opacity: 1; transform: none; }
-}
-
-@keyframes turn {
-  from { transform: rotate(-90deg) scale(0.5); }
-  to { transform: none; }
-}
-
 @keyframes glint {
   to { transform: translateX(800%); }
 }
@@ -756,11 +804,6 @@ html.pal-virtual :is(.scene canvas, .post-content img, .item-art) { filter: gray
 
 @keyframes bump {
   50% { transform: scale(1.15); }
-}
-
-@keyframes float-up {
-  from { opacity: 1; transform: translate(-50%, 0); }
-  to { opacity: 0; transform: translate(-50%, -1.6rem); }
 }
 
 @keyframes bob-sprite {
@@ -794,7 +837,6 @@ html.pal-virtual :is(.scene canvas, .post-content img, .item-art) { filter: gray
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wallet-plus, .logo-sprite, .shop-wallet img { animation: none !important; }
-  .rv:not(.in) { opacity: 1; }
+  .logo-sprite, .shop-wallet img { animation: none !important; }
   .spark { display: none; }
 }

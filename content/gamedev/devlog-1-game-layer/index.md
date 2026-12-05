@@ -6,13 +6,9 @@ slug = "devlog-1-game-layer"
 description = "Behind the scenes of this blog's game: the runner's physics, sprites drawn as text, the coin economy and how secret levels stay locked."
 tags = ["gamedev", "devlog", "javascript", "pixel-art", "hugo"]
 categories = ["Game Dev"]
-# Secret level: readers unlock this post with coins earned around the site
-price = 60
 +++
 
-You spent coins to get in here, so this level is about the coins.
-
-This blog is a static Hugo site, but on top of it sits a small game layer: a runner on the title screen, a wallet, an item shop, trophies and locked posts like this one. Here is how each piece works.
+This blog is a static Hugo site, but on top of it sits a small game layer: a runner on the title screen, a wallet, an item shop, trophies, and the option to lock a post behind coins. Here is how each piece works.
 
 ## The runner
 

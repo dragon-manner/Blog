@@ -1,29 +1,33 @@
-{{- /* A post as a save slot. Context: dict "page", "i" (position), optional "h" (heading level), optional "section" (show world name).
-       Posts with a `price` in front matter are secret levels: locked until bought with coins. */ -}}
+{{- /* A post card. Context: dict "page", "i" (position), optional "h" (heading level),
+       optional "section" (show world name), optional "featured" (big card with art panel).
+       Posts with a `price` in front matter are locked until bought with coins. */ -}}
 {{- $p := .page }}
 {{- $h := .h | default 2 }}
 {{- $price := int ($p.Params.price | default 0) }}
-<li class="slot{{ if $price }} slot-locked{{ end }}" data-world="{{ $p.Section }}" data-path="{{ $p.RelPermalink }}" style="--i: {{ .i }}">
+{{- $world := site.GetPage $p.Section }}
+<li class="slot{{ if $price }} slot-locked{{ end }}{{ if .featured }} slot-featured{{ end }}" data-world="{{ $p.Section }}" data-path="{{ $p.RelPermalink }}" style="--i: {{ .i }}">
   <a href="{{ $p.RelPermalink }}">
-    <span class="slot-no">{{ if $price }}Secret{{ else }}Slot {{ add .i 1 }}{{ end }}</span>
+    <span class="slot-art" aria-hidden="true">
+      <img src="{{ printf "sprites/%s.svg" $p.Section | absURL }}" alt="" width="16" height="16" loading="lazy">
+      {{- if .featured }}<i class="px-star" style="--x: 14%; --y: 22%; --d: 0s"></i><i class="px-star" style="--x: 80%; --y: 18%; --d: 0.6s"></i><i class="px-star" style="--x: 72%; --y: 78%; --d: 1.2s"></i><i class="px-star" style="--x: 22%; --y: 74%; --d: 1.8s"></i>{{ end }}
+    </span>
     <span class="slot-main">
+      <span class="slot-kicker">
+        {{- if .featured }}<span class="slot-new">Latest</span>{{ end }}
+        {{- if and .section $world }}<span class="world-tag">{{ $world.Title }}</span>{{ end }}
+        {{- if $price }}<span class="slot-price"><img src="{{ "sprites/lock.svg" | absURL }}" alt="" width="12" height="12"> {{ $price }} coins</span><span class="slot-unlocked">Unlocked</span>{{ end }}
+        <span class="slot-cleared" hidden>✓ Read</span>
+      </span>
       {{ printf "<h%d class=\"slot-title\">" $h | safeHTML }}{{ $p.Title }}{{ printf "</h%d>" $h | safeHTML }}
       {{- with $p.Description }}
       <span class="slot-desc">{{ . }}</span>
       {{- end }}
-    </span>
-    <span class="slot-meta">
-      {{- if .section }}
-      <span class="world-tag">{{ with site.GetPage $p.Section }}{{ .Title }}{{ end }}</span>
-      {{- end }}
-      {{- if $price }}
-      <span class="slot-price"><img src="{{ "sprites/lock.svg" | absURL }}" alt="" width="12" height="12"> {{ $price }} coins</span>
-      <span class="slot-unlocked">Unlocked</span>
-      {{- else }}
-      <time datetime="{{ $p.Date.Format "2006-01-02" }}">{{ $p.Date.Format "2 Jan 2006" }}</time>
-      {{- end }}
-      <span>Playtime {{ $p.ReadingTime }} min</span>
-      <span class="slot-cleared" hidden>★ Cleared</span>
+      <span class="slot-meta">
+        <time datetime="{{ $p.Date.Format "2006-01-02" }}">{{ $p.Date.Format "2 Jan 2006" }}</time>
+        <span aria-hidden="true">·</span>
+        <span>{{ $p.ReadingTime }} min read</span>
+        {{- if .featured }}<span class="slot-cta">Read post <span aria-hidden="true">▶</span></span>{{ end }}
+      </span>
     </span>
   </a>
 </li>

@@ -1,24 +1,26 @@
-{{- /* PaperMod's single page, plus secret levels: a post with `price` in front matter stays
-       behind a vault door until the reader buys it with coins earned around the site.
-       The content ships encoded, so it isn't readable at a glance or indexed; it's a game, not DRM. */ -}}
+{{- /* PaperMod's single page, set for reading: plain title, one quiet meta line, no animations.
+       Coin-locked posts are opt-in: only a post with `price = N` in its front matter stays behind
+       a lock until the reader spends N coins earned around the site. The content ships encoded so
+       it isn't readable at a glance or indexed; it's a game, not DRM. Every other post is free. */ -}}
 {{- define "main" }}
 {{- $price := int (.Params.price | default 0) }}
 
 <article class="post-single{{ if $price }} is-secret{{ end }}">
   <header class="post-header">
+    {{- with site.GetPage .Section }}
+    <a class="post-kicker world-tag" data-world="{{ $.Section }}" href="{{ .RelPermalink }}">{{ .Title }}</a>
+    {{- end }}
     <h1 class="post-title entry-hint-parent">
       {{ .Title }}
       {{- if .Draft }}<span class="entry-hint" title="Draft">Draft</span>{{ end }}
     </h1>
     {{- if .Description }}
-    <div class="post-description">
-      {{ .Description }}
-    </div>
+    <p class="post-description">{{ .Description }}</p>
     {{- end }}
     {{- if not (.Param "hideMeta") }}
     <div class="post-meta">
       {{- partial "post_meta.html" . -}}
-      {{- if $price }}<span class="secret-chip"><img src="{{ "sprites/lock.svg" | absURL }}" alt="" width="12" height="12"> Secret level</span>{{ end }}
+      {{- if $price }}<span class="secret-chip"><img src="{{ "sprites/lock.svg" | absURL }}" alt="" width="12" height="12"> Locked post</span>{{ end }}
     </div>
     {{- end }}
   </header>
@@ -30,13 +32,13 @@
   {{- if $price }}
   <section class="vault pixel-box" data-path="{{ .RelPermalink }}" data-price="{{ $price }}" data-payload="{{ partial "anchored_headings.html" .Content | base64Encode }}" aria-labelledby="vault-title">
     <img class="vault-lock" src="{{ "sprites/lock.svg" | absURL }}" alt="" width="40" height="40">
-    <h2 id="vault-title" class="vault-title">Secret level</h2>
-    <p class="vault-text">This one isn't out in the open yet. Spend <b>{{ $price }} coins</b> to unlock it in this browser.</p>
+    <h2 id="vault-title" class="vault-title">Locked post</h2>
+    <p class="vault-text">This one costs <b>{{ $price }} coins</b>. Unlock it once and it stays open in this browser.</p>
     <button class="btn btn-primary vault-buy" type="button">
       <img src="{{ "sprites/coin.svg" | absURL }}" alt="" width="16" height="16"> Unlock for {{ $price }}
     </button>
-    <p class="vault-need" aria-live="polite">Turn on JavaScript to play for coins.</p>
-    <p class="vault-earn">Earn coins by playing the runner on the <a href="{{ "" | relURL }}">title screen</a>, reading posts to the end, unlocking trophies, and coming back each day.</p>
+    <p class="vault-need" aria-live="polite">Turn on JavaScript to use coins.</p>
+    <p class="vault-earn">Earn coins by playing the runner on the <a href="{{ "" | relURL }}">home page</a>, reading posts to the end, and coming back each day.</p>
   </section>
   <div class="post-content" hidden></div>
   {{- else }}
@@ -48,16 +50,14 @@
   {{- end }}
 
   <footer class="post-footer">
-    <div class="level-end">
-      <img src="{{ "sprites/trophy.svg" | absURL }}" alt="" width="24" height="22">
-      <p><b>End of level.</b> Thanks for playing. Reaching here pays out coins the first time.</p>
-    </div>
     {{- $tags := .Language.Params.Taxonomies.tag | default "tags" }}
+    {{- with ($.GetTerms $tags) }}
     <ul class="post-tags">
-      {{- range ($.GetTerms $tags) }}
+      {{- range . }}
       <li><a href="{{ .Permalink }}">{{ .LinkTitle }}</a></li>
       {{- end }}
     </ul>
+    {{- end }}
     {{- if (.Param "ShowPostNavLinks") }}
     {{- partial "post_nav_links.html" . }}
     {{- end }}

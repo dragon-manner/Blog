@@ -1,20 +1,64 @@
-{{- /* Item shop: spend coins on secret levels (posts with `price`), runner skins, power-ups and palettes.
-       Skins, power-ups and palettes are listed in assets/js/sprites.js and drawn by game.js. */ -}}
+{{- /* Item shop: spend coins on runner skins, trails, power-ups, weather charms, palettes,
+       and any post marked with `price` in its front matter. Items are listed in assets/js/sprites.js
+       and drawn by game.js; each grid is filled by kind (data-kind). */ -}}
 {{- define "main" }}
-{{- $secrets := where site.RegularPages ".Params.price" "gt" 0 }}
+{{- $locked := where site.RegularPages ".Params.price" "gt" 0 }}
 
 <header class="page-header world-banner pixel-box shop-banner">
   <p class="world-no">Shopkeeper says</p>
   <h1>{{ .Title }}</h1>
-  <p class="page-description dialogue">{{ .Description }}</p>
-  <p class="shop-wallet"><span>Your coins</span> <img src="{{ "sprites/coin.svg" | absURL }}" alt="" width="24" height="24"><b class="wallet-n">0</b></p>
+  <p class="page-description">{{ .Description }}</p>
+  <div class="shop-stats">
+    <p class="shop-wallet"><span>Your coins</span> <img src="{{ "sprites/coin.svg" | absURL }}" alt="" width="24" height="24"><b class="wallet-n">0</b></p>
+    <p class="shop-wallet"><span>Collection</span> <b class="shop-collection">0 / 0</b></p>
+  </div>
 </header>
 
+<nav class="shop-nav" aria-label="Shop sections">
+  <a href="#sec-skins">Skins</a>
+  <a href="#sec-trails">Trails</a>
+  <a href="#sec-powers">Power-ups</a>
+  <a href="#sec-weather">Weather</a>
+  <a href="#sec-palettes">Palettes</a>
+  {{- with $locked }}<a href="#sec-secrets">Locked posts</a>{{ end }}
+  <a href="#sec-earn">Earn coins</a>
+</nav>
+
 <div class="shop">
+  <section class="shop-section" aria-labelledby="sec-skins">
+    <h2 id="sec-skins" class="screen-heading">Runner skins</h2>
+    <p class="shop-note">Change how your hero looks in the runner on the home page.</p>
+    <ul class="shop-grid" data-kind="skin"></ul>
+  </section>
+
+  <section class="shop-section" aria-labelledby="sec-trails">
+    <h2 id="sec-trails" class="screen-heading">Trails</h2>
+    <p class="shop-note">Something to leave behind you while you run.</p>
+    <ul class="shop-grid" data-kind="trail"></ul>
+  </section>
+
+  <section class="shop-section" aria-labelledby="sec-powers">
+    <h2 id="sec-powers" class="screen-heading">Power-ups</h2>
+    <p class="shop-note">Permanent upgrades for every run. The ? blocks in the runner also hand out short ones: star, magnet, double coins, rocket and slow motion.</p>
+    <ul class="shop-grid" data-kind="power"></ul>
+  </section>
+
+  <section class="shop-section" aria-labelledby="sec-weather">
+    <h2 id="sec-weather" class="screen-heading">Weather</h2>
+    <p class="shop-note">The runner copies the real weather where you are: rain, snow, fog and storms all change how a run plays. Charms let you pick your own sky instead. Switch any time from the pause menu.</p>
+    <ul class="shop-grid" data-kind="weather"></ul>
+  </section>
+
+  <section class="shop-section" aria-labelledby="sec-palettes">
+    <h2 id="sec-palettes" class="screen-heading">Palettes</h2>
+    <p class="shop-note">Recolour the whole site.</p>
+    <ul class="shop-grid" data-kind="palette"></ul>
+  </section>
+
+  {{- with $locked }}
   <section class="shop-section" aria-labelledby="sec-secrets">
-    <h2 id="sec-secrets" class="screen-heading">Secret levels</h2>
-    <p class="shop-note">Posts that aren't out in the open yet. Buy one and it stays unlocked in this browser.</p>
-    {{- with $secrets }}
+    <h2 id="sec-secrets" class="screen-heading">Locked posts</h2>
+    <p class="shop-note">A few posts cost coins. Unlock one and it stays open in this browser.</p>
     <ul class="shop-grid shop-secrets">
       {{- range . }}
       {{- $price := int .Params.price }}
@@ -26,7 +70,7 @@
         <div class="item-info">
           <h3 class="item-name">{{ .Title }}</h3>
           <p class="item-blurb">{{ .Description | default (.Summary | plainify | truncate 120) }}</p>
-          <p class="item-meta">{{ with site.GetPage .Section }}{{ .Title }}{{ end }} · Playtime {{ .ReadingTime }} min</p>
+          <p class="item-meta">{{ with site.GetPage .Section }}{{ .Title }}{{ end }} · {{ .ReadingTime }} min read</p>
         </div>
         <button class="btn item-btn" type="button" aria-label="Unlock {{ .Title }} for {{ $price }} coins">
           <img src="{{ "sprites/coin.svg" | absURL }}" alt="" width="14" height="14"> {{ $price }}
@@ -34,37 +78,17 @@
       </li>
       {{- end }}
     </ul>
-    {{- else }}
-    <div class="empty-world pixel-box"><p class="empty-world-title">Shelves are empty</p><p>No secret levels right now. New ones show up here first.</p></div>
-    {{- end }}
   </section>
-
-  <section class="shop-section" aria-labelledby="sec-skins">
-    <h2 id="sec-skins" class="screen-heading">Runner skins</h2>
-    <p class="shop-note">Change how your hero looks in the runner on the title screen.</p>
-    <ul class="shop-grid shop-skins"></ul>
-  </section>
-
-  <section class="shop-section" aria-labelledby="sec-powers">
-    <h2 id="sec-powers" class="screen-heading">Power-ups</h2>
-    <p class="shop-note">Permanent upgrades for every run.</p>
-    <ul class="shop-grid shop-powers"></ul>
-  </section>
-
-  <section class="shop-section" aria-labelledby="sec-palettes">
-    <h2 id="sec-palettes" class="screen-heading">Palettes</h2>
-    <p class="shop-note">Recolour the whole site.</p>
-    <ul class="shop-grid shop-palettes"></ul>
-  </section>
+  {{- end }}
 
   <section class="shop-section earn" aria-labelledby="sec-earn">
     <h2 id="sec-earn" class="screen-heading">How to earn coins</h2>
     <ul class="earn-list">
-      <li><b>+1</b><span>Every coin you grab in the runner on the <a href="{{ "" | relURL }}">title screen</a></span></li>
+      <li><b>+1</b><span>Every coin you grab in the runner on the <a href="{{ "" | relURL }}">home page</a></span></li>
       <li><b>+1 / 100</b><span>Score bonus paid out at game over</span></li>
-      <li><b>+25</b><span>Clearing a level: read a post to the end</span></li>
-      <li><b>+10</b><span>Every trophy you unlock (Esc opens the list)</span></li>
-      <li><b>+5</b><span>Daily bonus for coming back</span></li>
+      <li><b>+25</b><span>Reading a post to the end</span></li>
+      <li><b>+10</b><span>Every trophy (the list is in the pause menu)</span></li>
+      <li><b>+5</b><span>Coming back on a new day</span></li>
     </ul>
   </section>
 

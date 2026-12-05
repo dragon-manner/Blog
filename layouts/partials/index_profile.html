@@ -19,8 +19,9 @@
     <span>Hi <b class="hud-hi">000000</b></span>
     <span class="hud-coins"><img src="{{ "sprites/coin.svg" | absURL }}" alt="" width="16" height="16">×<b class="hud-c">0</b></span>
     <span class="hud-power" hidden></span>
+    <span class="hud-wx" hidden></span>
   </div>
-  <p class="game-msg" aria-live="polite"><span class="game-msg-text">Demo</span></p>
+  <p class="game-msg" aria-live="polite"><span class="game-msg-text"></span></p>
 
   <h1 id="game-title" class="game-title" aria-label="{{ site.Title }}">
     {{- range $i, $c := split site.Title "" }}<span aria-hidden="true" style="--n: {{ $i }}">{{ $c }}</span>{{ end -}}
@@ -28,6 +29,7 @@
   <div class="start-box">
     <button class="press-start" type="button">Press start</button>
     <p class="start-hint"><span class="hint-keys">Space / ↑ to jump, hold for higher · ↓ drops fast · P pauses</span><span class="hint-touch">Tap to jump, hold for higher</span></p>
+    <p class="start-env" hidden></p>
   </div>
 
   <div class="player pixel-box">
@@ -66,7 +68,7 @@
 </section>
 
 <section class="worlds" aria-labelledby="worlds-title">
-  <h2 id="worlds-title" class="screen-heading">Select world</h2>
+  <h2 id="worlds-title" class="screen-heading">Worlds</h2>
   <ol class="world-grid">
     {{- range $i, $s := site.Params.mainSections }}
     {{- with site.GetPage (printf "/%s" $s) }}
@@ -79,7 +81,7 @@
         </span>
         <span class="world-name">{{ .Title }}</span>
         <span class="world-count">
-          {{- if $n }}{{ $n }} {{ cond (eq $n 1) "level" "levels" }}
+          {{- if $n }}{{ $n }} {{ cond (eq $n 1) "post" "posts" }}
           {{- else }}<img class="world-lock" src="{{ "sprites/lock.svg" | absURL }}" alt="" width="10" height="10"> Coming soon{{ end -}}
         </span>
       </a>
@@ -90,16 +92,10 @@
 </section>
 
 <section class="saves" id="saves" aria-labelledby="saves-title">
-  <h2 id="saves-title" class="screen-heading">Load game</h2>
+  <h2 id="saves-title" class="screen-heading">Latest posts</h2>
   <ol class="slots">
     {{- range $i, $page := first 5 $pages }}
-    {{- partial "entry-row.html" (dict "page" $page "i" $i "h" 3 "section" true) }}
-    {{- end }}
-    {{- /* Pad to three slots so a young blog still reads as a save menu */ -}}
-    {{- if lt (len $pages) 3 }}
-    {{- range seq (len $pages | add 1) 3 }}
-    <li class="slot slot-empty" style="--i: {{ . }}"><span class="slot-no">Slot {{ . }}</span><span class="slot-empty-label">Empty</span></li>
-    {{- end }}
+    {{- partial "entry-row.html" (dict "page" $page "i" $i "h" 3 "section" true "featured" (eq $i 0)) }}
     {{- end }}
   </ol>
 </section>

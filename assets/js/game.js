@@ -1,11 +1,13 @@
-// The game layer on every page: coins, the shop, secret levels, achievements, the pause menu,
-// 8-bit sound, the materializing portrait, RPG dialogue text and pixel confetti.
+// The game layer on every page: coins, the shop, locked posts, trophies, the pause menu,
+// 8-bit sound, the materializing portrait and RPG dialogue text.
 // The coins live in this browser's localStorage. It's a game, not a paywall.
+// Posts stay calm: rewards and trophies are silent, nothing pops up while you read.
 
-import { PICO as P, SKINS, POWERS, PALETTES, HERO, heroColors, drawSprite } from './sprites.js';
+import { PICO as P, SKINS, POWERS, PALETTES, TRAILS, WEATHERS, HERO, heroColors, drawSprite } from './sprites.js';
 
 const root = document.documentElement;
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fine = matchMedia('(hover: hover) and (pointer: fine)');
 const SPRITES = document.currentScript?.dataset.sprites || '/sprites/';
 const PICO16 = Object.values(P);
 
@@ -59,7 +61,7 @@ function tone(freq, dur, { to = freq, type = 'square', vol = 0.06, at = 0 } = {}
 }
 
 let noiseBuf = null;
-function noise(dur, { vol = 0.03, at = 0, hp = 4000 } = {}) {
+function noise(dur, { vol = 0.03, at = 0, hp = 4000, lp = 0 } = {}) {
   if (!noiseBuf) {
     noiseBuf = audio.createBuffer(1, audio.sampleRate * 0.5, audio.sampleRate);
     const d = noiseBuf.getChannelData(0);
@@ -70,8 +72,8 @@ function noise(dur, { vol = 0.03, at = 0, hp = 4000 } = {}) {
   const filter = audio.createBiquadFilter();
   const gain = audio.createGain();
   src.buffer = noiseBuf;
-  filter.type = 'highpass';
-  filter.frequency.value = hp;
+  filter.type = lp ? 'lowpass' : 'highpass';
+  filter.frequency.value = lp || hp;
   gain.gain.setValueAtTime(vol, t0);
   gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
   src.connect(filter).connect(gain).connect(master);
@@ -101,6 +103,7 @@ const SFX = {
   blip: () => tone(1400, 0.02, { vol: 0.015 }),
   level: () => [523, 784, 1047].forEach((f, i) => tone(f, 0.12, { at: i * 0.1 })),
   over: () => [523, 494, 466, 440].forEach((f, i) => tone(f, i === 3 ? 0.5 : 0.18, { at: i * 0.2, type: 'triangle', vol: 0.07 })),
+  thunder: () => { noise(1.4, { vol: 0.16, lp: 260 }); noise(0.5, { vol: 0.08, lp: 900, at: 0.05 }); },
 };
 
 function sfx(name, arg) {
@@ -191,31 +194,19 @@ const coinImg = (s = 18) => `<img src="${SPRITES}coin.svg" alt="" width="${s}" h
 // ---------- Wallet ----------
 let coins = store.get('coins', 0);
 const owned = new Set(store.get('owned', []));
-const equipped = Object.assign({ skin: 'classic', palette: 'pico' }, store.get('equipped', {}));
+const equipped = Object.assign({ skin: 'classic', palette: 'pico', trail: 'none', weather: 'live' }, store.get('equipped', {}));
 
-function renderWallet(delta) {
-  document.querySelectorAll('.wallet-n').forEach((el) => {
-    el.textContent = coins.toLocaleString();
-    if (!delta) return;
-    const wallet = el.closest('.wallet');
-    wallet?.classList.remove('bump');
-    void wallet?.offsetWidth;
-    wallet?.classList.add('bump');
-    const plus = document.createElement('span');
-    plus.className = 'wallet-plus' + (delta < 0 ? ' minus' : '');
-    plus.textContent = (delta > 0 ? '+' : '') + delta;
-    wallet?.appendChild(plus);
-    setTimeout(() => plus.remove(), 900);
-  });
+function renderWallet() {
+  document.querySelectorAll('.wallet-n').forEach((el) => { el.textContent = coins.toLocaleString(); });
   document.dispatchEvent(new CustomEvent('noitas:coins', { detail: coins }));
 }
 
-function earn(n, reason) {
+// Coins are paid quietly: the wallet number goes up, nothing pops up
+function earn(n) {
   if (!n) return;
   coins += n;
   store.set('coins', coins);
-  renderWallet(n);
-  if (reason) say(`${coinImg()}<span><small>${reason}</small>+${n} coins</span>`);
+  renderWallet();
   if (coins >= 100) unlock('rich');
 }
 
@@ -223,7 +214,7 @@ function spend(n) {
   if (coins < n) return false;
   coins -= n;
   store.set('coins', coins);
-  renderWallet(-n);
+  renderWallet();
   return true;
 }
 
@@ -236,6 +227,7 @@ function equip(kind, id) {
   equipped[kind] = id;
   store.set('equipped', equipped);
   if (kind === 'palette') applyPalette();
+  if (kind === 'weather') document.dispatchEvent(new CustomEvent('noitas:weather'));
 }
 
 function applyPalette() {
@@ -243,13 +235,14 @@ function applyPalette() {
   if (equipped.palette && equipped.palette !== 'pico') root.classList.add('pal-' + equipped.palette);
 }
 
-// ---------- Achievements: each one pays 10 coins ----------
+// ---------- Trophies: each one quietly pays 10 coins; the list lives in the pause menu ----------
 const ACHIEVEMENTS = [
   ['new-game', 'New game', 'Visit Noitas for the first time.'],
   ['hop', 'First hop', 'Take control of the runner on the title screen.'],
   ['coins', 'Ka-ching', 'Grab 10 coins in a single run.'],
   ['marathon', 'Marathon', 'Score 500 or more in the runner.'],
-  ['quest', 'Level cleared', 'Read a post all the way to the end.'],
+  ['zones', 'World tour', 'Reach level 3 in the runner.'],
+  ['quest', 'Bookworm', 'Read a post all the way to the end.'],
   ['explorer', 'Explorer', 'Visit every world.'],
   ['shopper', 'Window shopper', 'Buy something in the item shop.'],
   ['secret', 'Secret level', 'Unlock a locked post with coins.'],
@@ -260,31 +253,13 @@ const ACHIEVEMENTS = [
 ];
 const REWARD = 10;
 const unlocked = new Set(store.get('trophies', []));
-const queue = [];
-let showing = false;
 
 function unlock(id) {
-  if (unlocked.has(id)) return;
-  const a = ACHIEVEMENTS.find((x) => x[0] === id);
-  if (!a) return;
+  if (unlocked.has(id) || !ACHIEVEMENTS.some((x) => x[0] === id)) return;
   unlocked.add(id);
   store.set('trophies', [...unlocked]);
-  queue.push(a);
+  earn(REWARD);
   syncMenu();
-  if (!showing) nextTrophy();
-}
-
-function nextTrophy() {
-  const a = queue.shift();
-  if (!a) { showing = false; return; }
-  showing = true;
-  sfx('unlock');
-  coins += REWARD;
-  store.set('coins', coins);
-  renderWallet(REWARD);
-  say(`<img src="${SPRITES}trophy.svg" alt="" width="24" height="22"><span><small>Achievement unlocked</small>${a[1]} · +${REWARD}</span>`, 3000);
-  if (coins >= 100 && !unlocked.has('rich')) setTimeout(() => unlock('rich'), 3300);
-  setTimeout(nextTrophy, 3200);
 }
 
 function renderTrophies() {
@@ -358,8 +333,18 @@ function syncMenu() {
   set('.pm-music', musicOn ? 'On' : 'Off');
   set('.pm-crt', root.classList.contains('crt') ? 'On' : 'Off');
   set('.pm-theme', root.dataset.theme === 'dark' ? 'Night' : 'Day');
+  set('.pm-weather', (WEATHERS[equipped.weather] || WEATHERS.live).name.replace(' weather', ''));
   set('.pm-trophies', `${unlocked.size}/${ACHIEVEMENTS.length}`);
   renderTrophies();
+}
+
+// Cycle through live weather and the charms you own
+function nextWeather() {
+  const mine = Object.keys(WEATHERS).filter((id) => id === 'live' || owned.has('weather:' + id));
+  if (mine.length < 2) { sfx('nope'); say(`${coinImg()}<span><small>Weather charms</small>Buy one in the item shop</span>`); return; }
+  equip('weather', mine[(mine.indexOf(equipped.weather) + 1) % mine.length]);
+  sfx('select');
+  syncMenu();
 }
 
 function showScreen(name) {
@@ -397,6 +382,7 @@ if (menu) {
     if (act === 'music') setMusic(!musicOn);
     if (act === 'crt') { setCRT(!root.classList.contains('crt')); sfx('select'); }
     if (act === 'theme') themeBtn?.click();
+    if (act === 'weather') nextWeather();
   });
   menu.addEventListener('keydown', (e) => {
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
@@ -532,7 +518,7 @@ function setupTypewriter(el) {
   const io = new IntersectionObserver((entries) => {
     if (!entries[0].isIntersecting) return;
     io.disconnect();
-    timer = setTimeout(tick, 600);
+    timer = setTimeout(tick, 250);
   });
   io.observe(el);
 }
@@ -558,7 +544,7 @@ if (here && worlds.includes(here)) {
   if (worlds.every((w) => seen.has(w))) unlock('explorer');
 }
 
-// Reaching the end of a post clears the level and pays out
+// Reaching the end of a post marks it as read and quietly pays a few coins
 const CLEAR_REWARD = 25;
 function watchFinishLine() {
   const article = document.querySelector('.post-single');
@@ -571,10 +557,8 @@ function watchFinishLine() {
     if (cleared.has(path)) return;
     cleared.add(path);
     store.set('cleared', [...cleared]);
-    sfx('level');
-    confetti(innerWidth / 2, innerHeight * 0.55);
-    earn(CLEAR_REWARD, 'Level cleared');
-    setTimeout(() => unlock('quest'), 2000);
+    earn(CLEAR_REWARD);
+    unlock('quest');
   }, { threshold: 0.5 });
   io.observe(finishLine);
 }
@@ -614,14 +598,12 @@ function openVault(vault, animate) {
     old.replaceWith(s);
   });
   addCopyButtons(body);
-  body.hidden = false;
-  setTimeout(() => revealIn(body), 0);
-  if (animate) {
+  if (animate && !still) {
     vault.classList.add('opening');
-    setTimeout(() => { vault.hidden = true; }, still ? 0 : 700);
-    body.classList.add('revealed');
+    setTimeout(() => { vault.hidden = true; body.hidden = false; }, 600);
   } else {
     vault.hidden = true;
+    body.hidden = false;
   }
   watchFinishLine();
 }
@@ -638,7 +620,7 @@ function setupVault(vault) {
     btn.disabled = short > 0;
     btn.setAttribute('aria-disabled', String(short > 0));
     vault.classList.toggle('can-afford', !short);
-    need.textContent = short ? `You have ${coins} coins. ${short} more to go.` : `You have ${coins} coins. Enough to get in.`;
+    need.textContent = short ? `You have ${coins} coins. ${short} more to go.` : `You have ${coins} coins. Enough to unlock it.`;
   };
   refresh();
   document.addEventListener('noitas:coins', refresh);
@@ -650,7 +632,6 @@ function setupVault(vault) {
     btn.disabled = true;
     btn.blur();
     sfx('buy');
-    burstFrom(vault, 80);
     unlock('secret');
     openVault(vault, true);
   });
@@ -671,28 +652,68 @@ function spriteCanvas(rows, colors, scale = 4) {
 }
 
 function paletteSwatch(id) {
-  const cols = {
-    pico: ['#1d2b53', '#ff004d', '#ffec27', '#29adff'],
-    gameboy: ['#0f380f', '#306230', '#8bac0f', '#9bbc0f'],
-    virtual: ['#000000', '#550000', '#aa0000', '#ff0000'],
-  }[id];
   const el = document.createElement('span');
   el.className = 'item-swatch';
-  el.innerHTML = cols.map((c) => `<i style="background:${c}"></i>`).join('');
+  el.innerHTML = PALETTES[id].swatch.map((c) => `<i style="background:${c}"></i>`).join('');
   return el;
+}
+
+// Shop previews that move: skins run, trails stream behind the hero
+const animated = [];
+function skinPreview(id) {
+  const cv = spriteCanvas(HERO.runA, heroColors(id), 5);
+  const ctx = cv.getContext('2d');
+  let f = 0;
+  animated.push(() => { f ^= 1; ctx.clearRect(0, 0, cv.width, cv.height); drawSprite(ctx, f ? HERO.runB : HERO.runA, 0, 0, heroColors(id)); });
+  return cv;
+}
+
+function trailPreview(id) {
+  const cv = document.createElement('canvas');
+  cv.width = 30; cv.height = 12;
+  cv.className = 'item-art';
+  cv.style.setProperty('--w', '120px');
+  const ctx = cv.getContext('2d');
+  const cols = TRAILS[id].colors;
+  let f = 0;
+  const paint = () => {
+    f ^= 1;
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    if (id === 'rainbow') cols.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(0, 3 + i, 22, 1); });
+    else if (cols.length) {
+      for (let i = 0; i < 16; i++) {
+        ctx.fillStyle = cols[(Math.random() * cols.length) | 0];
+        const x = Math.floor(Math.random() * 21);
+        ctx.globalAlpha = 0.4 + (x / 21) * 0.6;
+        ctx.fillRect(x, 2 + Math.floor(Math.random() * 8) - (id === 'ember' ? Math.floor((21 - x) / 6) : 0), 1, 1);
+      }
+      ctx.globalAlpha = 1;
+    }
+    drawSprite(ctx, f ? HERO.runB : HERO.runA, 21, 1, heroColors(equipped.skin));
+  };
+  paint();
+  animated.push(paint);
+  return cv;
 }
 
 function itemCard(kind, id, item) {
   const li = document.createElement('li');
   li.className = 'shop-item';
+  li.dataset.kind = kind;
   const art = document.createElement('div');
   art.className = 'item-stage';
-  if (kind === 'skin') art.appendChild(spriteCanvas(HERO.runA, heroColors(id), 5));
-  else if (kind === 'power') art.appendChild(spriteCanvas(item.icon, P, 5));
+  if (kind === 'skin') art.appendChild(skinPreview(id));
+  else if (kind === 'trail') art.appendChild(trailPreview(id));
+  else if (kind === 'power' || kind === 'weather') art.appendChild(spriteCanvas(item.icon, P, 5));
   else art.appendChild(paletteSwatch(id));
   const info = document.createElement('div');
   info.className = 'item-info';
-  info.innerHTML = `<h3 class="item-name">${item.name}</h3><p class="item-blurb">${item.blurb}</p>`;
+  let blurb = item.blurb;
+  if (kind === 'weather' && id === 'live') {
+    const wx = store.get('wx', null);
+    if (wx) blurb += ` Right now: ${wx.label.toLowerCase()}, ${wx.temp}°C.`;
+  }
+  info.innerHTML = `<h3 class="item-name">${item.name}</h3><p class="item-blurb">${blurb}</p>`;
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'btn item-btn';
@@ -702,7 +723,7 @@ function itemCard(kind, id, item) {
   const free = !item.price;
   const refresh = () => {
     const has = free || owned.has(key);
-    const on = (kind === 'skin' && equipped.skin === id) || (kind === 'palette' && equipped.palette === id);
+    const on = kind !== 'power' && equipped[kind] === id;
     li.classList.toggle('is-owned', has);
     li.classList.toggle('is-on', on || (kind === 'power' && has));
     btn.disabled = false;
@@ -740,15 +761,22 @@ function itemCard(kind, id, item) {
   return li;
 }
 
+const CATALOGUE = { skin: SKINS, trail: TRAILS, power: POWERS, weather: WEATHERS, palette: PALETTES };
+
 function setupShop(shop) {
-  const fill = (sel, kind, items) => {
-    const grid = shop.querySelector(sel);
-    if (!grid) return;
-    Object.entries(items).forEach(([id, item]) => grid.appendChild(itemCard(kind, id, item)));
+  Object.entries(CATALOGUE).forEach(([kind, items]) => {
+    const grid = shop.querySelector(`.shop-grid[data-kind="${kind}"]`);
+    if (grid) Object.entries(items).forEach(([id, item]) => grid.appendChild(itemCard(kind, id, item)));
+  });
+
+  // Collection counter: everything you own out of everything for sale
+  const total = Object.entries(CATALOGUE).reduce((n, [, items]) => n + Object.values(items).filter((i) => i.price).length, 0);
+  const count = () => {
+    const mine = Object.entries(CATALOGUE).reduce((n, [kind, items]) => n + Object.entries(items).filter(([id, i]) => i.price && owned.has(kind + ':' + id)).length, 0);
+    document.querySelectorAll('.shop-collection').forEach((el) => { el.textContent = `${mine} / ${total}`; });
   };
-  fill('.shop-skins', 'skin', SKINS);
-  fill('.shop-powers', 'power', POWERS);
-  fill('.shop-palettes', 'palette', PALETTES);
+  count();
+  document.addEventListener('noitas:shop', count);
 
   shop.querySelectorAll('.secret-item').forEach((li) => {
     const id = 'post:' + li.dataset.path;
@@ -758,7 +786,7 @@ function setupShop(shop) {
       const has = owned.has(id);
       li.classList.toggle('is-owned', has);
       btn.classList.toggle('too-pricey', !has && coins < price);
-      if (has) { btn.textContent = 'Play level ▶'; btn.setAttribute('aria-label', 'Read ' + li.querySelector('.item-name').textContent); }
+      if (has) { btn.textContent = 'Read it ▶'; btn.setAttribute('aria-label', 'Read ' + li.querySelector('.item-name').textContent); }
     };
     btn.addEventListener('click', () => {
       if (owned.has(id)) { location.href = li.dataset.path; return; }
@@ -773,17 +801,20 @@ function setupShop(shop) {
     document.addEventListener('noitas:coins', refresh);
     refresh();
   });
+
+  if (!still && animated.length) setInterval(() => { if (!document.hidden) animated.forEach((f) => f()); }, 170);
   shop.classList.add('ready');
 }
 const shop = document.querySelector('.shop');
 if (shop) setupShop(shop);
 
-// ---------- UI feel: menu sounds, click sparks, stepped reveals ----------
+// ---------- UI feel ----------
+// Mouse: hover ticks, click blips and pixel sparks. Touch screens get none of that,
+// just the buttons pressing in (CSS), so tapping around never feels noisy.
 const UI = '.btn, .world a, .slot > a, .shop-item, #menu a, .pm-list a, .pm-list button, .wallet, .hud-btn, #theme-toggle, .paginav a, .post-tags a, .logo a';
-const fine = matchMedia('(hover: hover) and (pointer: fine)');
 let lastHover = null, lastTick = 0;
 document.addEventListener('pointerover', (e) => {
-  if (!fine.matches) return;
+  if (!fine.matches || e.pointerType !== 'mouse') return;
   const el = e.target.closest(UI);
   if (!el || el === lastHover) { if (!el) lastHover = null; return; }
   lastHover = el;
@@ -791,11 +822,11 @@ document.addEventListener('pointerover', (e) => {
   if (now - lastTick > 45) { lastTick = now; sfx('tick'); }
 });
 document.addEventListener('pointerdown', (e) => {
-  if (e.button !== 0) return;
+  if (e.button !== 0 || e.pointerType !== 'mouse' || !fine.matches) return;
   const el = e.target.closest(UI);
   // Buttons with their own sounds (shop, vault, pause menu actions) skip the generic click
   if (el && !el.matches('.item-btn, .vault-buy, .sound-toggle, [data-act], #theme-toggle')) sfx('click');
-  if (still || (e.target.closest('.title-screen, .game-over') && !el)) return;
+  if (still || e.target.closest('.title-screen, .game-over, .post-content')) return;
   spark(e.clientX, e.clientY);
 });
 
@@ -810,43 +841,19 @@ function spark(x, y) {
   setTimeout(() => box.remove(), 450);
 }
 
-// Content steps into view as you scroll, like sprites loading in
-const REVEAL = '.screen-heading, .world, .slot, .shop-item, .player-links li, .earn-list li, .empty-world, .level-end, .paginav, .post-tags, .world-banner, .post-content > :is(h2, h3, pre, .highlight, blockquote, table, figure, div, ul, ol)';
-const revealer = !still && 'IntersectionObserver' in window && new IntersectionObserver((entries) => {
-  entries.forEach((en) => {
-    if (!en.isIntersecting) return;
-    en.target.classList.add('in');
-    revealer.unobserve(en.target);
-  });
-}, { rootMargin: '0px 0px -8% 0px' });
-
-function revealIn(scope = document) {
-  if (!revealer) return;
-  scope.querySelectorAll(REVEAL).forEach((el) => {
-    if (el.classList.contains('rv')) return;
-    // Things already on screen keep their load animation; only what's below the fold steps in
-    if (scope === document && el.getBoundingClientRect().top < innerHeight) return;
-    const i = [...el.parentElement.children].indexOf(el);
-    el.style.setProperty('--rv-d', `${(i % 6) * 70}ms`);
-    el.classList.add('rv');
-    revealer.observe(el);
-  });
-}
-revealIn();
-
-// ---------- Daily bonus and first visit ----------
+// ---------- Daily bonus and first visit (both silent) ----------
 const today = new Date().toISOString().slice(0, 10);
 const lastDay = store.get('day', null);
 if (!lastDay) {
   store.set('day', today);
-  setTimeout(() => unlock('new-game'), 1800);
+  unlock('new-game');
 } else if (lastDay !== today) {
   store.set('day', today);
-  setTimeout(() => earn(5, 'Daily bonus'), 1200);
+  earn(5);
 }
 
 applyPalette();
-renderWallet(0);
+renderWallet();
 syncMenu();
 
 // Shared with scene.js
@@ -854,5 +861,7 @@ window.Noitas = {
   sfx, say, unlock, confetti, store, earn, music, SPRITES,
   pause: () => openMenu(),
   get skin() { return equipped.skin; },
+  get trail() { return equipped.trail; },
+  get weather() { return equipped.weather; },
   has: (id) => owned.has(id),
 };
