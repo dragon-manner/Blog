@@ -1,0 +1,11 @@
+{{- /* Code blocks get a header with a label (Terminal / Output / the language) and a Copy button
+       that is always visible, phones included. Shell commands wrap instead of scrolling sideways.
+       Optional title: ```bash {title="Start Ubuntu"} */ -}}
+{{- $lang := .Type | default "" -}}
+{{- $shell := in (slice "bash" "sh" "shell" "zsh" "fish" "console" "powershell") $lang -}}
+{{- $label := cond $shell "Terminal" (cond (eq $lang "") "Output" $lang) -}}
+{{- with .Attributes.title }}{{ $label = . }}{{ end -}}
+<figure class="code-block{{ if or $shell (eq $lang "") }} is-wrap{{ end }}{{ if eq $lang "" }} is-output{{ end }}">
+<figcaption class="code-head"><span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="code-label">{{ $label }}</span>{{ if ne $lang "" }}<button class="code-copy" type="button">Copy</button>{{ end }}</figcaption>
+{{ highlight .Inner (cond (eq $lang "") "text" $lang) "" }}
+</figure>

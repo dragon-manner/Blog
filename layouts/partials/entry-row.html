@@ -5,10 +5,12 @@
 {{- $h := .h | default 2 }}
 {{- $price := int ($p.Params.price | default 0) }}
 {{- $world := site.GetPage $p.Section }}
+{{- $hasArt := isset $p.Params "art" }}
+{{- $art := cond $hasArt (printf "sprites/art-%s.svg" $p.Params.art) (printf "sprites/%s.svg" $p.Section) }}
 <li class="slot{{ if $price }} slot-locked{{ end }}{{ if .featured }} slot-featured{{ end }}" data-world="{{ $p.Section }}" data-path="{{ $p.RelPermalink }}" style="--i: {{ .i }}">
   <a href="{{ $p.RelPermalink }}">
-    <span class="slot-art" aria-hidden="true">
-      <img src="{{ printf "sprites/%s.svg" $p.Section | absURL }}" alt="" width="16" height="16" loading="lazy">
+    <span class="slot-art{{ if $hasArt }} has-art{{ end }}" aria-hidden="true">
+      <img src="{{ $art | absURL }}" alt="" loading="lazy">
       {{- if .featured }}<i class="px-star" style="--x: 14%; --y: 22%; --d: 0s"></i><i class="px-star" style="--x: 80%; --y: 18%; --d: 0.6s"></i><i class="px-star" style="--x: 72%; --y: 78%; --d: 1.2s"></i><i class="px-star" style="--x: 22%; --y: 74%; --d: 1.8s"></i>{{ end }}
     </span>
     <span class="slot-main">

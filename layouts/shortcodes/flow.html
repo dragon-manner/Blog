@@ -1,0 +1,27 @@
+{{- /* A left-to-right chain of steps, drawn in the site's pixel style (stacks vertically on phones).
+       Usage:
+         {{< flow title="Linux → Android → Google" >}}
+         Linux kernel | Open-source OS kernel
+         Android | Built on Linux (2003)
+         {{< /flow >}}
+       One step per line: "name | note" (the note is optional). */ -}}
+{{- $steps := slice }}
+{{- range split (trim .Inner "\n ") "\n" }}
+{{- $line := trim . " " }}
+{{- if $line }}
+{{- $parts := split $line "|" }}
+{{- $steps = $steps | append (dict "name" (trim (index $parts 0) " ") "note" (cond (gt (len $parts) 1) (trim (index $parts 1) " ") "")) }}
+{{- end }}
+{{- end }}
+<figure class="flow">
+  {{- with .Get "title" }}<figcaption class="fig-title">{{ . }}</figcaption>{{ end }}
+  <ol class="flow-steps">
+    {{- range $i, $s := $steps }}
+    <li class="flow-step">
+      <span class="flow-no" aria-hidden="true">{{ add $i 1 }}</span>
+      <b class="flow-name">{{ $s.name }}</b>
+      {{- with $s.note }}<span class="flow-note">{{ . }}</span>{{ end }}
+    </li>
+    {{- end }}
+  </ol>
+</figure>

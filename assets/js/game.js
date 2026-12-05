@@ -569,20 +569,48 @@ function decode(b64) {
   return new TextDecoder().decode(bytes);
 }
 
-function addCopyButtons(scope) {
-  scope.querySelectorAll('pre > code').forEach((code) => {
-    const box = code.closest('.highlight') || code.parentNode;
-    if (box.querySelector('.copy-code')) return;
-    const b = document.createElement('button');
-    b.className = 'copy-code';
-    b.textContent = 'copy';
-    b.addEventListener('click', () => {
-      navigator.clipboard?.writeText(code.textContent);
-      b.textContent = 'copied!';
-      setTimeout(() => { b.textContent = 'copy'; }, 2000);
+// Copy buttons in code block headers (render-codeblock.html); one listener covers unlocked posts too
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('.code-copy');
+  const code = btn?.closest('.code-block')?.querySelector('pre code');
+  if (!code) return;
+  const done = () => {
+    btn.textContent = 'Copied';
+    btn.classList.add('is-done');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('is-done'); }, 1800);
+  };
+  const text = code.textContent.replace(/\n$/, '');
+  const fallback = () => {
+    const range = document.createRange();
+    range.selectNodeContents(code);
+    const sel = getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    try { if (document.execCommand('copy')) done(); } catch (err) {}
+    sel.removeAllRanges();
+  };
+  if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+  else fallback();
+});
+
+// Contents in the margin: highlight the section you're reading
+const tocLinks = [...document.querySelectorAll('.post-toc a[href^="#"]')];
+if (tocLinks.length) {
+  const heads = tocLinks.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1)))).filter(Boolean);
+  let queued = false;
+  const mark = () => {
+    queued = false;
+    let current = heads[0];
+    for (const h of heads) { if (h.getBoundingClientRect().top < 160) current = h; else break; }
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) current = heads[heads.length - 1];
+    tocLinks.forEach((a) => {
+      const on = decodeURIComponent(a.hash.slice(1)) === current?.id;
+      a.classList.toggle('is-active', on);
+      if (on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
     });
-    box.appendChild(b);
-  });
+  };
+  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(mark); } }, { passive: true });
+  mark();
 }
 
 function openVault(vault, animate) {
@@ -597,7 +625,6 @@ function openVault(vault, animate) {
     s.textContent = old.textContent;
     old.replaceWith(s);
   });
-  addCopyButtons(body);
   if (animate && !still) {
     vault.classList.add('opening');
     setTimeout(() => { vault.hidden = true; body.hidden = false; }, 600);

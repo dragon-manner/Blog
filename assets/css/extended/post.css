@@ -1,0 +1,593 @@
+/* =========================================================
+   Post presentation: cover art, byline, "At a glance", contents,
+   Part / Step headings, code blocks with a header, callouts,
+   figures (flow, split) and the author card.
+   Loaded after noitas.css and before z-game.css (alphabetical).
+   Calm on purpose: no entrance animations, nothing moves while you read.
+   ========================================================= */
+
+/* ---------- Header: cover art and byline ---------- */
+.post-cover {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: clamp(10rem, 6rem + 12vw, 15.5rem);
+  margin: 0 0 1.75rem;
+  overflow: hidden;
+  background:
+    conic-gradient(rgb(255 255 255 / 0.15) 25%, transparent 0 50%, rgb(255 255 255 / 0.15) 0 75%, transparent 0) 0 0 / 20px 20px,
+    var(--w, var(--hl));
+  border: var(--bw) solid var(--ink);
+  box-shadow: var(--drop) var(--drop) 0 0 var(--shadow);
+}
+
+.post-cover::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 16%;
+  background:
+    linear-gradient(90deg, rgb(29 43 83 / 0.28) 50%, transparent 50%) 0 0 / 8px 4px repeat-x,
+    rgb(29 43 83 / 0.18);
+}
+
+.post-cover img {
+  position: relative;
+  z-index: 1;
+  width: 128px;
+  height: auto;
+  image-rendering: pixelated;
+  filter: drop-shadow(5px 5px 0 rgb(29 43 83 / 0.45));
+}
+
+/* Art is 64px wide: keep it at whole-number scales so pixels stay square */
+.post-cover.has-art img { width: 320px; }
+
+.post-header .post-meta { gap: 0.4rem 0.55rem; }
+
+.byline-pic {
+  width: 2.25rem;
+  height: 2.25rem;
+  object-fit: cover;
+  object-position: 50% 30%;
+  border: 2px solid var(--ink);
+}
+
+.byline b { color: var(--ink); font-weight: 700; }
+
+/* ---------- At a glance ---------- */
+.glance {
+  margin: 0 0 2.25rem;
+  padding: 1.1rem 1.25rem 1.25rem;
+  background: var(--surface);
+  border: var(--bw) solid var(--ink);
+  box-shadow: var(--drop) var(--drop) 0 0 var(--w, var(--shadow));
+}
+
+.glance-title {
+  margin: 0 0 0.85rem;
+  font-family: var(--pixel);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.glance-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.5rem), 1fr));
+  gap: 0.9rem 1.5rem;
+  margin: 0;
+}
+
+.glance-list dt {
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.glance-list dd {
+  margin: 0.15rem 0 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.glance-list dd p { margin: 0; }
+
+/* ---------- Contents ---------- */
+.post-body { position: relative; }
+.post-toc { display: none; }
+
+.post-toc ul,
+.toc-inline ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.post-toc a,
+.toc-inline a {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  padding: 0.35rem 0.55rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--text-2);
+  border-left: 3px solid transparent;
+}
+
+.post-toc ul ul a,
+.toc-inline ul ul a { padding-left: 1.5rem; font-size: 0.88rem; }
+
+.post-toc a:hover,
+.toc-inline a:hover { color: var(--ink); background: var(--surface); }
+
+.post-toc a.is-active {
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--surface);
+  border-left-color: var(--w, var(--p-red));
+}
+
+.toc-no {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  font-family: var(--pixel);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--on-fill);
+  background: var(--w, var(--hl));
+}
+
+ul ul .toc-no { min-width: 1.15rem; height: 1.15rem; color: var(--text-2); background: none; border: 2px solid var(--line); }
+
+.toc-title {
+  margin: 0 0 0.6rem;
+  font-family: var(--pixel);
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+/* Fold-out contents for phones and narrower screens */
+.toc-inline {
+  margin: 0 0 2.25rem;
+  background: var(--surface);
+  border: var(--bw) solid var(--ink);
+  box-shadow: 4px 4px 0 0 var(--shadow);
+}
+
+.toc-inline summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.8rem 1rem;
+  font-family: var(--pixel);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ink);
+  list-style: none;
+  cursor: pointer;
+}
+
+.toc-inline summary::-webkit-details-marker { display: none; }
+.toc-inline summary::after { content: "▼"; font-size: 0.75rem; color: var(--w, var(--p-red)); }
+.toc-inline[open] summary::after { content: "▲"; }
+.toc-count { margin-left: auto; font-family: var(--font); font-size: 0.88rem; font-weight: 500; color: var(--text-3); }
+.toc-inline nav { padding: 0 0.6rem 0.9rem; }
+
+/* Wide screens: contents sit in the left margin and follow you down the post */
+@media (min-width: 1280px) {
+  .post-toc {
+    display: block;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: calc(100% + 2.25rem);
+    width: 14rem;
+  }
+
+  .post-toc-inner {
+    position: sticky;
+    top: 5.5rem;
+    max-height: calc(100vh - 7rem);
+    overflow: auto;
+  }
+
+  .toc-inline { display: none; }
+}
+
+/* ---------- Reading flow ---------- */
+/* The opening paragraph is a touch bigger, like a lede */
+.post-content > p:first-of-type { font-size: 1.1em; color: var(--ink); }
+
+/* Section breaks: three pixel squares */
+.post-content hr {
+  width: 56px;
+  height: 8px;
+  margin: 3em auto;
+  border: 0;
+  background: linear-gradient(90deg, var(--text-3) 0 8px, transparent 8px 24px, var(--text-3) 24px 32px, transparent 32px 48px, var(--text-3) 48px 56px);
+}
+
+/* "Part 1 — Title": a small label above a big heading */
+.post-content h2.is-part,
+.post-content h2.is-chapter { margin-top: 2.4em; }
+
+.h-kicker {
+  display: table;
+  margin-bottom: 0.55rem;
+  padding: 0.12rem 0.5rem;
+  font-family: var(--pixel);
+  font-size: 0.55em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--on-fill);
+  background: var(--w, var(--hl));
+}
+
+/* "Step 3 — Title": a numbered square */
+.post-content h3.is-step {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-top: 2.1em;
+}
+
+.step-no {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.8em;
+  height: 1.8em;
+  font-family: var(--pixel);
+  font-size: 0.9em;
+  font-weight: 700;
+  color: var(--bg);
+  background: var(--ink);
+  box-shadow: 3px 3px 0 0 var(--w, var(--p-red));
+}
+
+/* Lists that explain commands: the command reads as a label */
+.post-content li > code:first-child { font-weight: 700; }
+
+/* ---------- Code blocks ---------- */
+.post-content .code-block {
+  margin: 1.75em 4px 1.9em 0;
+  background: var(--code-bg);
+  border: var(--bw) solid var(--ink);
+  box-shadow: var(--drop) var(--drop) 0 0 var(--shadow);
+}
+
+.code-head {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 2.3rem;
+  padding: 0.3rem 0.45rem 0.3rem 0.8rem;
+  font-family: var(--pixel);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #c2c3c7;
+  background: #0a0e22;
+  border-bottom: 2px solid rgb(255 255 255 / 0.08);
+}
+
+.code-dots { display: inline-flex; gap: 4px; }
+.code-dots i { width: 8px; height: 8px; background: #ff004d; }
+.code-dots i:nth-child(2) { background: #ffec27; }
+.code-dots i:nth-child(3) { background: #00e436; }
+
+.code-label { flex: 1; letter-spacing: 0.08em; text-transform: uppercase; }
+
+.code-copy {
+  padding: 0.2rem 0.65rem;
+  font-family: var(--pixel);
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--p-navy);
+  background: var(--p-yellow);
+  border: 2px solid var(--p-navy);
+}
+
+.code-copy:hover { background: var(--p-orange); }
+.code-copy:active { transform: translate(2px, 2px); }
+.code-copy.is-done { background: var(--p-green); }
+
+.post-content .code-block > figcaption { margin: 0; color: #c2c3c7; font-size: 0.85rem; }
+.post-content .code-block .highlight { margin: 0; border: 0; box-shadow: none; }
+.post-content .code-block pre code { padding: 0.95rem 1.15rem 1.05rem !important; font-size: 0.9rem; line-height: 1.7; }
+.post-content .code-block pre { margin: 0; border-radius: 0; background: none !important; }
+.post-content .code-block pre code { background: none !important; }
+
+/* Commands and output wrap instead of scrolling sideways */
+.code-block.is-wrap pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.code-block.is-output .code-label { color: #83769c; }
+.code-block.is-output pre code { color: #c2c3c7; }
+
+/* ---------- Callouts ---------- */
+.callout {
+  --c: var(--p-blue);
+  margin: 1.9em 0;
+  padding: 0.9rem 1.15rem 1rem;
+  font-size: 0.97em;
+  line-height: 1.7;
+  color: var(--ink);
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  border-left: 7px solid var(--c);
+  box-shadow: 4px 4px 0 0 var(--shadow);
+}
+
+.callout p { margin: 0 0 0.6em; }
+.callout p:last-child { margin-bottom: 0; }
+
+.callout-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.35rem !important;
+  font-family: var(--pixel);
+  font-size: 0.85em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.callout-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 1.35em;
+  height: 1.35em;
+  font-size: 0.9em;
+  color: var(--p-navy);
+  text-transform: none;
+  background: var(--c);
+}
+
+.callout-icon::before { content: "i"; }
+.callout-tip { --c: var(--p-green); }
+.callout-tip .callout-icon::before { content: "+"; }
+.callout-warning,
+.callout-caution,
+.callout-heads-up { --c: var(--p-orange); }
+.callout-warning .callout-icon::before,
+.callout-caution .callout-icon::before,
+.callout-heads-up .callout-icon::before { content: "!"; }
+.callout-important { --c: var(--p-pink); }
+.callout-important .callout-icon::before { content: "!"; }
+
+/* Checkpoint: a milestone in a guide ("it works now") */
+.callout-checkpoint {
+  --c: var(--p-green);
+  background: color-mix(in oklch, var(--p-green) 12%, var(--surface));
+}
+
+.callout-checkpoint .callout-icon::before { content: "✓"; font-family: var(--font); font-weight: 800; }
+.callout-checkpoint p:not(.callout-label) { font-size: 1.08em; }
+
+/* ---------- Figures ---------- */
+.flow,
+.split {
+  margin: 2em 4px 2.2em 0;
+  padding: 1.1rem 1.25rem 1.3rem;
+  background: var(--surface);
+  border: var(--bw) solid var(--ink);
+  box-shadow: var(--drop) var(--drop) 0 0 var(--shadow);
+}
+
+.fig-title,
+.post-content figure > figcaption.fig-title {
+  margin: 0 0 1rem;
+  font-family: var(--pixel);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--text-2);
+}
+
+/* Flow: a chain of steps with arrows */
+.post-content .flow-steps {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 2.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.post-content .flow-step {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 0.2rem;
+  margin: 0;
+  padding: 0.85rem 0.9rem;
+  background: var(--bg);
+  border: 2px solid var(--ink);
+}
+
+.flow-step + .flow-step::before {
+  content: "▶";
+  position: absolute;
+  top: 50%;
+  left: -1.65rem;
+  font-size: 1rem;
+  line-height: 1;
+  color: var(--w, var(--p-red));
+  transform: translateY(-50%);
+}
+
+.flow-no {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-bottom: 0.3rem;
+  font-family: var(--pixel);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--on-fill);
+  background: var(--w, var(--hl));
+}
+
+.flow-name { font-size: 1.05rem; line-height: 1.3; color: var(--ink); }
+.flow-note { font-size: 0.9rem; line-height: 1.4; color: var(--text-3); }
+
+/* Split: "1 in 100" as a big number and a 10×10 grid.
+   One accent cell (outlined too, so it never relies on colour alone) against de-emphasis grey.
+   Colours checked for colour-blind separation and 3:1 contrast on each theme's surface. */
+.split {
+  --split-on: #ff004d;
+  --split-rest: #8a8c95;
+}
+
+:root[data-theme="dark"] .split { --split-rest: #6b7bb8; }
+
+.split-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1.25rem 2rem;
+  align-items: center;
+}
+
+.post-content .split-stat { display: grid; gap: 0.35rem; margin: 0; }
+
+.split-num {
+  font-family: var(--font);
+  font-size: clamp(3rem, 2.2rem + 3vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.split-label { font-size: 1rem; font-weight: 600; line-height: 1.4; color: var(--text-2); }
+
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(10, 12px);
+  gap: 3px;
+}
+
+.split-grid i { width: 12px; height: 12px; background: var(--split-rest); }
+.split-grid i.on { background: var(--split-on); outline: 2px solid var(--ink); outline-offset: 1px; }
+
+.post-content .split-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.75rem;
+  margin: 1.1rem 0 0;
+  padding: 0;
+  font-size: 0.92rem;
+  list-style: none;
+  color: var(--text-2);
+}
+
+.post-content .split-legend li { display: inline-flex; align-items: center; gap: 0.5rem; margin: 0; padding: 0; }
+.split-legend b { color: var(--ink); }
+.split-legend .sw { flex: none; width: 12px; height: 12px; background: var(--split-rest); }
+.split-legend .sw.on { background: var(--split-on); outline: 2px solid var(--ink); outline-offset: 1px; }
+
+/* ---------- Author card ---------- */
+.author-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: center;
+  margin: 0 4px 2rem 0;
+  padding: 1.1rem 1.25rem 1.1rem 1.1rem;
+  background: var(--surface);
+  border: var(--bw) solid var(--ink);
+  box-shadow: var(--drop) var(--drop) 0 0 var(--shadow);
+}
+
+.author-pic {
+  width: 88px;
+  height: 110px;
+  object-fit: cover;
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0 0 var(--w, var(--p-red));
+}
+
+.author-info p { margin: 0; }
+
+.author-kicker {
+  font-family: var(--pixel);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.author-name { margin: 0.1rem 0 0.35rem !important; font-size: 1.35rem; font-weight: 800; color: var(--ink); }
+.author-bio { margin-bottom: 0.75rem !important; font-size: 0.98rem; line-height: 1.55; color: var(--text-2); }
+
+.author-links { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+
+.author-links a {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  font-family: var(--pixel);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--bg);
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 0 var(--shadow);
+}
+
+.author-links a:hover { color: var(--p-navy); background: var(--hl); }
+.author-links a:active { transform: translate(3px, 3px); box-shadow: none; }
+
+/* ---------- Phones ---------- */
+@media (max-width: 767px) {
+  .post-cover { height: 9.5rem; margin-bottom: 1.25rem; box-shadow: 4px 4px 0 0 var(--shadow); }
+  .post-cover img { width: 96px; }
+  .post-cover.has-art img { width: 192px; }
+  .glance { padding: 0.95rem 1rem 1rem; margin-bottom: 1.75rem; box-shadow: 4px 4px 0 0 var(--w, var(--shadow)); }
+  .glance-list { grid-template-columns: 1fr 1fr; gap: 0.75rem 1rem; }
+  .glance-list dd { font-size: 0.98rem; }
+  .post-content .code-block, .flow, .split { margin-right: 0; box-shadow: 3px 3px 0 0 var(--shadow); }
+  .flow, .split { padding: 0.95rem 1rem 1.1rem; }
+
+  .post-content .flow-steps { grid-auto-flow: row; grid-template-columns: 1fr; gap: 1.5rem; }
+  .flow-step + .flow-step::before { content: "▼"; top: -1.3rem; left: 1.35rem; transform: none; }
+
+  .split-body { grid-template-columns: minmax(0, 1fr) auto; gap: 1rem; }
+  .split-grid { grid-template-columns: repeat(10, 10px); gap: 2px; }
+  .split-grid i { width: 10px; height: 10px; }
+
+  .author-card { grid-template-columns: 4.5rem minmax(0, 1fr); gap: 1rem; align-items: start; margin-right: 0; padding: 1rem; box-shadow: 4px 4px 0 0 var(--shadow); }
+  .author-pic { width: 4.5rem; height: 5.6rem; box-shadow: 3px 3px 0 0 var(--w, var(--p-red)); }
+}
+
+@media (min-width: 768px) and (max-width: 1100px) {
+  .post-cover.has-art img { width: 256px; }
+}
+
+/* Post cards with cover art (home and lists): wide art, not squashed */
+.slot-art.has-art img { width: 86%; max-width: 4rem; height: auto; aspect-ratio: auto; }
+.slot-featured .slot-art.has-art img { width: 256px; max-width: 88%; height: auto; aspect-ratio: auto; }
+
+@media (max-width: 767px) {
+  .slot-art.has-art img { width: 90%; max-width: 3rem; }
+  .slot-featured .slot-art.has-art img { width: 192px; }
+}

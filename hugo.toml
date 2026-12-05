@@ -46,7 +46,7 @@ ignoreFiles = ['/charts/[^/]+\.html$']
 
   # Nice UX bits
   ShowBreadCrumbs   = false   # section shows in the post meta instead
-  ShowCodeCopyButtons = true
+  ShowCodeCopyButtons = false  # code blocks get their own always-visible Copy button (render-codeblock.html)
   ShowPostNavLinks    = true   # "next/previous level" buttons under posts
   disableThemeToggle  = false   # keep the theme switcher
   comments           = false    # set true if you later add Disqus/Utterances/etc.

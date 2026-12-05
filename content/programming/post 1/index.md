@@ -6,6 +6,25 @@ slug = "linux-on-android-tablet"
 description = "How I installed Ubuntu with XFCE on my Samsung Tab A8 using Termux — covering Android's Linux roots, customization stats, and every command you actually need."
 tags = ["android", "linux", "termux", "ubuntu", "xfce", "samsung"]
 categories = ["Programming"]
+# Pixel cover art from static/sprites/art-<name>.svg
+art = "tablet"
+
+# "At a glance" box under the title
+[[facts]]
+label = "Device"
+value = "Samsung Tab A8"
+[[facts]]
+label = "You end up with"
+value = "Ubuntu 22.04 + XFCE desktop"
+[[facts]]
+label = "Apps"
+value = "Termux (from F-Droid) and a VNC client"
+[[facts]]
+label = "How it runs"
+value = "A Linux container on top of Android"
+[[facts]]
+label = "Steps"
+value = "5"
 +++
 
 # Running Linux on My Samsung Tab
@@ -28,7 +47,11 @@ Before touching anything, it helps to understand the underlying architecture.
 
 Everything is connected. Android *is* Linux at the kernel level — it just has Google's stack, the Dalvik/ART runtime, and the Android framework layered on top. When you run Linux on Android, you are running a second Linux userspace alongside Android's own.
 
-{{< chart "content/programming/post 1/charts/android-linux-graph.html" >}}
+{{< flow title="Linux → Android → Google" >}}
+Linux kernel | Open-source OS kernel
+Android | Built on Linux (2003)
+Google | Controls the platform
+{{< /flow >}}
 
 ---
 
@@ -45,11 +68,11 @@ Most people customise their Android. Very few go deep. The four major areas:
 
 Android is a lot like **Windows** in terms of customisation culture — most people change the skin, but nothing at the kernel level. Here is what the actual breakdown looks like:
 
-{{< chart "content/programming/post 1/charts/customization-bar1.html" >}}
+{{< split value="1" title="How Android users actually customise" highlight="OS / kernel change" rest="Themes, launchers and plugins" >}}
 
 And zoomed out to overall mobile OS market share — Android and iOS dominate at 99%, while alternative OSes like GrapheneOS, LineageOS, Arch, and Ubuntu make up the remaining 1%. I have been running in that 1%.
 
-{{< chart "content/programming/post 1/charts/customization-bar2.html" >}}
+{{< split value="1" title="Mobile OS market: mainstream vs alternative" highlight="GrapheneOS, LineageOS, Arch, Ubuntu" rest="Android + iOS" >}}
 
 I have been running in that 1%.
 

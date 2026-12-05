@@ -1,0 +1,26 @@
+{{- /* Quotes that start with a bold label become callouts:
+         > **Note:** text           -> a Note box (also Tip, Warning, Important, Heads up)
+         > **One bold sentence.**   -> a checkpoint ("you made it this far")
+       GitHub-style alerts (> [!TIP]) work too. Anything else stays a plain quote. */ -}}
+{{- $text := .Text -}}
+{{- $kind := "" -}}{{- $label := "" -}}
+{{- if eq .Type "alert" -}}
+  {{- $kind = lower .AlertType -}}{{- $label = .AlertTitle | default (title .AlertType) -}}
+{{- else -}}
+  {{- with findRESubmatch `^\s*<p><strong>(Note|Tip|Warning|Important|Heads up|Caution)\s*:?\s*</strong>:?\s*` $text 1 -}}
+    {{- $label = index (index . 0) 1 -}}{{- $kind = lower (replace $label " " "-") -}}
+    {{- $text = replaceRE `^\s*<p><strong>[^<]+</strong>:?\s*` "<p>" $text 1 -}}
+  {{- else -}}
+    {{- if findRE `^\s*<p><strong>[^<]+</strong></p>\s*$` $text 1 -}}{{- $kind = "checkpoint" -}}{{- $label = "Checkpoint" -}}{{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if $kind -}}
+<aside class="callout callout-{{ $kind }}" role="note">
+<p class="callout-label"><span class="callout-icon" aria-hidden="true"></span>{{ $label }}</p>
+{{ $text | safeHTML }}
+</aside>
+{{- else -}}
+<blockquote>
+{{ $text | safeHTML }}
+</blockquote>
+{{- end -}}

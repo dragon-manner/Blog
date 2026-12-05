@@ -1,0 +1,4 @@
+{{- /* Headings like "Part 1 — Title" get a small "Part 1" label above them; "Step 3 — Title" gets a numbered square.
+       Kept on one line: PaperMod's anchored_headings partial matches each heading on a single line. */ -}}
+{{- $m := findRESubmatch `^(Part|Step|Chapter)\s+(\d+)\s*[—–:-]+\s*(.+)$` .Text 1 -}}
+{{- with $m }}{{ $g := index . 0 }}{{ $kind := lower (index $g 1) }}<h{{ $.Level }} id="{{ $.Anchor }}" class="is-{{ $kind }}">{{ if eq $kind "step" }}<span class="step-no"><span class="visually-hidden">Step </span>{{ index $g 2 }}</span>{{ else }}<span class="h-kicker">{{ index $g 1 }} {{ index $g 2 }}</span>{{ end }}<span class="h-text">{{ index $g 3 | safeHTML }}</span></h{{ $.Level }}>{{ else }}<h{{ .Level }} id="{{ .Anchor }}">{{ .Text | safeHTML }}</h{{ .Level }}>{{ end -}}
