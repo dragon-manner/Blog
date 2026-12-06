@@ -3,9 +3,10 @@
 // - season: from the date and hemisphere, with wet/dry seasons in the tropics
 // - holidays: Christmas, New Year, Halloween and Diwali get their own decorations
 //
-// Location, most precise first: a cached result, the site's /api/geo function (Cloudflare
-// Pages reads it from the visitor's IP; it never leaves this browser), then a guess from
-// the browser's timezone. No permission prompts. Coordinates are rounded before use.
+// Location, most precise first: a cached result, the site's /api/geo function (the host,
+// Vercel or Cloudflare, reads a city-level location from the visitor's IP and hands it back
+// to this browser only), then a guess from the browser's timezone. No permission prompts.
+// Coordinates are rounded before use.
 
 import { TZ } from './tz.js';
 
@@ -41,17 +42,20 @@ async function fromSite() {
     if (!res.ok || !(res.headers.get('content-type') || '').includes('json')) return null;
     const j = await res.json();
     if (typeof j.lat !== 'number' || typeof j.lon !== 'number') return null;
-    return { lat: j.lat, lon: j.lon, how: 'ip' };
+    return { lat: j.lat, lon: j.lon, city: typeof j.city === 'string' ? j.city : '', how: 'ip' };
   } catch (e) {
     return null;
   }
 }
 
+// A real location is kept for a day; a timezone guess only for an hour, so it gets replaced
+// by the real thing as soon as the location lookup answers
 async function locate() {
-  const cached = read('loc');
-  if (cached && Date.now() - cached.at < 24 * 3600e3) return cached;
+  const cached = read('where');
+  const keep = cached?.how === 'ip' ? 24 * 3600e3 : 3600e3;
+  if (cached && Date.now() - cached.at < keep) return cached;
   const loc = (await fromSite()) || fromTimezone();
-  if (loc) write('loc', { ...loc, at: Date.now() });
+  if (loc) write('where', { ...loc, at: Date.now() });
   return loc;
 }
 
@@ -71,7 +75,7 @@ function wmo(code) {
 }
 
 export async function liveWeather() {
-  const cached = read('wx');
+  const cached = read('wx2');
   if (cached && Date.now() - cached.at < 30 * 60e3) return cached;
   const loc = await locate();
   if (!loc) return null;
@@ -81,8 +85,8 @@ export async function liveWeather() {
     if (!res.ok) return null;
     const c = (await res.json()).current;
     const [kind, intensity, label] = wmo(c.weather_code);
-    const wx = { kind, intensity, label, temp: Math.round(c.temperature_2m), lat: loc.lat, at: Date.now() };
-    write('wx', wx);
+    const wx = { kind, intensity, label, temp: Math.round(c.temperature_2m), lat: loc.lat, city: loc.city || '', at: Date.now() };
+    write('wx2', wx);
     return wx;
   } catch (e) {
     return null;
@@ -91,7 +95,7 @@ export async function liveWeather() {
 
 // Latitude without a network call: cached location, else the timezone guess
 export function roughLatitude() {
-  const cached = read('loc');
+  const cached = read('where');
   if (cached) return cached.lat;
   return fromTimezone()?.lat ?? 30;
 }

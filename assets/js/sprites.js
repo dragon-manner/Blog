@@ -23,6 +23,10 @@ export const HERO = {
   runA: ['..RRRR..', '.RRRRRRR', '..SSKS..', '..SSSS..', '.BBBBBB.', 'S.BBBB.S', '..BBBB..', '..PPPP..', '.PP..PP.', '.P....P.'],
   runB: ['..RRRR..', '.RRRRRRR', '..SSKS..', '..SSSS..', '.BBBBBB.', '.SBBBBS.', '..BBBB..', '..PPPP..', '..PP.P..', '..P..PP.'],
   jump: ['..RRRR..', '.RRRRRRR', '..SSKS..', 'S.SSSS.S', '.BBBBBB.', '..BBBB..', '..BBBB..', '..PPPP..', '.PP..PP.', 'P......P'],
+  // Coming down: arms out, legs reaching for the ground
+  fall: ['..RRRR..', '.RRRRRRR', '..SSKS..', 'S.SSSS.S', '.BBBBBB.', '..BBBB..', '..BBBB..', '..PPPP..', '..P..P..', '.PP..PP.'],
+  // Landing crouch, one row shorter (drawn a pixel lower so the feet stay on the ground)
+  land: ['..RRRR..', '.RRRRRRR', '..SSKS..', '..SSSS..', '.BBBBBB.', 'S.BBBB.S', '..PPPP..', '.PP..PP.', '.P....P.'],
   hurt: ['..RRRR..', '.RRRRRRR', '..SXSX..', '..SSSS..', 'SBBBBBBS', '..BBBB..', '..BBBB..', '..PPPP..', '.PP..PP.', '.P....P.'],
 };
 
@@ -118,6 +122,18 @@ export const ICON_ROCKET = ['....KK....', '...KWWK...', '...KWWK...', '..KWBBWK.
 export const ICON_CLOVER = ['.KKK.KKK.', 'KGGGKGGGK', 'KGGGGGGGK', '.KGGGGGK.', 'KGGGGGGGK', 'KGGGKGGGK', '.KKKFKKK.', '....F....', '...F.....'];
 export const ICON_PIGGY = ['..K....K..', '.KPK..KPK.', 'KPPPPPPPPK', 'KPKPPPPPPK', 'KPPPPPPPPKK', 'KEEPPPPPPK', '.KPPPPPPK.', '..KPK.KPK.', '..KK...KK.'];
 
+// Game upgrades
+export const ICON_SPRING = ['..KKKK....', '..KRRK....', '..KRRK....', '..KRRKKK..', '..KRRRRRK.', '..KKKKKKK.', '..SSSSSS..', '...SSSS...', '..SSSSSS..', '...SSSS...', '..SSSSSS..'];
+export const ICON_COMBO = ['....R.....', '...RR..R..', '...RRR.RR.', '..RROR.RR.', '..ROORRRR.', '.RROOYORR.', '.ROYYYYOR.', '.ROYYYYOR.', '..ROYYOR..', '...RRRR...'];
+export const ICON_MAP = ['.KKKKKKKK.', 'KEEEEEEEEK', 'KEOEEEEEEK', 'KEEOEREREK', 'KEEEOEREEK', 'KEEEEREREK', 'KEEEEEEEEK', '.KKKKKKKK.'];
+
+// Reading tools
+export const ICON_BOOKMARK = ['.KKKKKKK.', '.KRRRRRK.', '.KRWRRRK.', '.KRRRRRK.', '.KRRRRRK.', '.KRRRRRK.', '.KRRRRRK.', '.KRRKRRK.', '.KRK.KRK.', '.KK...KK.'];
+export const ICON_GLASSES = ['L.........L', 'L.........L', 'LLLLL.LLLLL', 'LBWBLLLBWBL', 'LBBWL.LBBWL', 'LBBBL.LBBBL', '.LLL...LLL.'];
+export const ICON_SPEAKER = ['....K.....', '...KK..B..', 'KKKWK...B.', 'KWWWK.B.B.', 'KWWWK.B.B.', 'KKKWK...B.', '...KK..B..', '....K.....'];
+export const ICON_LAMP = ['...LLLL...', '..LOOOOL..', '.LOOOOOOL.', 'LLLLLLLLLL', '...YYYY...', '....LL....', '....LL....', '....LL....', '..LLLLLL..'];
+export const ICON_KEY = ['.KKK......', 'KYYYK.....', 'KY.YKKKKKK', 'KYYYYYYYYK', '.KKKKKYKYK', '.....KYKYK', '......K.K.'];
+
 export const ICON_LIVE = ['...KKKK...', '.KKBBGGKK.', 'KBBBGGGGBK', 'KBGGGGBBBK', 'KBBGGBBBBK', 'KBBBBGGBBK', 'KBBBGGGGBK', '.KKBBGGKK.', '...KKKK...'];
 export const ICON_RAIN = ['...SSS....', '..SWWWS...', '.SWWWWWSS.', 'SWWWWWWWWS', 'SSSSSSSSSS', '..........', '.B..B..B..', 'B..B..B...', '..........', '.B..B..B..'];
 export const ICON_SNOW = ['...SSS....', '..SWWWS...', '.SWWWWWSS.', 'SWWWWWWWWS', 'SSSSSSSSSS', '..........', '.W...W...W', '...W...W..', '.W...W....', '...W...W..'];
@@ -156,6 +172,19 @@ export const POWERS = {
   headstart: { name: 'Head start', price: 80, icon: ICON_ROCKET, blurb: 'Every run starts with a short rocket flight.' },
   lucky: { name: 'Lucky clover', price: 100, icon: ICON_CLOVER, blurb: 'More ? blocks, and their powers last longer.' },
   piggy: { name: 'Piggy bank', price: 110, icon: ICON_PIGGY, blurb: 'Double the coin bonus you get at game over.' },
+  spring: { name: 'Spring shoes', price: 65, icon: ICON_SPRING, blurb: 'Every jump goes a little higher.' },
+  combo: { name: 'Combo keeper', price: 70, icon: ICON_COMBO, blurb: 'Twice as long to chain coins, so x2 and x3 combos come easier.' },
+  treasure: { name: 'Treasure map', price: 90, icon: ICON_MAP, blurb: 'Longer rows of coins turn up more often.' },
+};
+
+// Reading tools: they change how posts work, not the runner. Bought once, they show up as a
+// small row of buttons under the byline of every post.
+export const READING = {
+  bookmark: { name: 'Bookmark', price: 40, icon: ICON_BOOKMARK, blurb: 'Posts remember where you stopped reading and offer to take you back there.' },
+  glasses: { name: 'Reading glasses', price: 30, icon: ICON_GLASSES, blurb: 'Make post text bigger or smaller. The size you pick sticks.' },
+  narrator: { name: 'Narrator', price: 80, icon: ICON_SPEAKER, blurb: 'A Listen button that reads the post out loud, following along as it goes.' },
+  lamp: { name: 'Reading lamp', price: 60, icon: ICON_LAMP, blurb: 'Focus mode: everything around the post fades away. Just you and the text.' },
+  locksmith: { name: 'Locksmith', price: 100, icon: ICON_KEY, blurb: 'Locked posts cost 25% less.' },
 };
 
 // Weather charms: the runner uses your real local weather unless you equip one of these

@@ -1,6 +1,6 @@
-{{- /* A post, set for reading: pixel cover art, plain title, byline, an optional "At a glance" box
-       (front matter [[facts]]), contents for longer posts (sticky in the margin on wide screens,
-       a fold-out on phones), and an author card at the end. No animations.
+{{- /* A post, set for reading as one piece in a single column: pixel cover art, plain title, byline,
+       an optional "At a glance" box (front matter [[facts]]), the text, and an author card at the end.
+       No contents box or sidebar, no animations.
        Coin-locked posts are opt-in: only a post with `price = N` in its front matter stays behind
        a lock until the reader spends N coins earned around the site. Every other post is free. */ -}}
 {{- define "main" }}
@@ -8,10 +8,6 @@
 {{- $p := site.Params.profileMode }}
 {{- $author := $p.playerName | default site.Params.author }}
 {{- $art := cond (isset .Params "art") (printf "sprites/art-%s.svg" .Params.art) (printf "sprites/%s.svg" .Section) }}
-{{- $parts := len (findRE "<h2" .Content) }}
-{{- $toc := and (not $price) (ge $parts 3) (not .Params.hideToc) }}
-{{- $tocHTML := "" }}
-{{- if $toc }}{{ $tocHTML = .TableOfContents | replaceRE `>(?:Part|Step|Chapter) (\d+) [—–:-]+ ` `><span class="toc-no">$1</span>` }}{{ end }}
 
 <article class="post-single{{ if $price }} is-secret{{ end }}" data-world="{{ .Section }}">
   <header class="post-header">
@@ -37,6 +33,8 @@
       {{- if $price }}<span class="secret-chip"><img src="{{ "sprites/lock.svg" | absURL }}" alt="" width="12" height="12"> Locked post</span>{{ end }}
     </div>
     {{- end }}
+    {{- /* Reading tools bought in the shop (game.js fills this; stays hidden if you own none) */}}
+    <div class="read-tools" role="toolbar" aria-label="Reading tools" hidden></div>
   </header>
 
   {{- with .Params.facts }}
@@ -50,23 +48,7 @@
   </section>
   {{- end }}
 
-  {{- if $toc }}
-  <details class="toc-inline">
-    <summary>In this post <span class="toc-count">{{ $parts }} sections</span></summary>
-    {{ $tocHTML | safeHTML }}
-  </details>
-  {{- end }}
-
   <div class="post-body">
-    {{- if $toc }}
-    <nav class="post-toc" aria-label="In this post">
-      <div class="post-toc-inner">
-        <p class="toc-title">In this post</p>
-        {{ $tocHTML | safeHTML }}
-      </div>
-    </nav>
-    {{- end }}
-
     {{- if $price }}
     <section class="vault pixel-box" data-path="{{ .RelPermalink }}" data-price="{{ $price }}" data-payload="{{ partial "anchored_headings.html" .Content | base64Encode }}" aria-labelledby="vault-title">
       <img class="vault-lock" src="{{ "sprites/lock.svg" | absURL }}" alt="" width="40" height="40">

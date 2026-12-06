@@ -949,7 +949,7 @@ input:focus-visible {
 
 .post-content {
   font-family: var(--font);
-  font-size: clamp(1.125rem, 1.06rem + 0.25vw, 1.25rem);
+  font-size: calc(clamp(1.125rem, 1.06rem + 0.25vw, 1.25rem) * var(--read-scale, 1));
   font-weight: 400;
   line-height: 1.75;
   letter-spacing: 0.003em;
@@ -1442,10 +1442,11 @@ html.crt body::after {
 }
 
 @media (max-width: 767px) {
-  /* Title screen: a tall playfield, then a compact player card */
+  /* Title screen: the logo and start button, a playfield strip, then a compact player card.
+     During a run the logo hides and the whole scene (about half the screen) is the playfield. */
   .title-screen {
-    --ts-pad: 2.75rem;
-    --ground: clamp(10rem, 36svh, 19rem);
+    --ts-pad: 2.25rem;
+    --ground: clamp(8rem, 22svh, 11.5rem);
     grid-template-columns: 1fr;
     grid-template-rows: auto auto var(--ground) auto;
     grid-template-areas:
@@ -1520,7 +1521,7 @@ html.crt body::after {
   .post-title { font-size: clamp(1.75rem, 1.2rem + 3.2vw, 2.25rem); line-height: 1.15; }
   .post-header .post-description { font-size: 1.075rem; }
   .post-header .post-meta { font-size: 0.92rem; margin-top: 1rem; }
-  .post-content { font-size: 1.0625rem; line-height: 1.72; }
+  .post-content { font-size: calc(1.0625rem * var(--read-scale, 1)); line-height: 1.72; }
   .post-content h2 { font-size: 1.4em; margin-top: 1.9em; }
   .post-content h3 { font-size: 1.2em; }
   .post-content blockquote { padding: 0.85rem 1rem; }

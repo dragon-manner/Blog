@@ -3,7 +3,7 @@
 // The coins live in this browser's localStorage. It's a game, not a paywall.
 // Posts stay calm: rewards and trophies are silent, nothing pops up while you read.
 
-import { PICO as P, SKINS, POWERS, PALETTES, TRAILS, WEATHERS, HERO, heroColors, drawSprite } from './sprites.js';
+import { PICO as P, SKINS, POWERS, READING, PALETTES, TRAILS, WEATHERS, HERO, heroColors, drawSprite } from './sprites.js';
 
 const root = document.documentElement;
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -593,26 +593,6 @@ document.addEventListener('click', (e) => {
   else fallback();
 });
 
-// Contents in the margin: highlight the section you're reading
-const tocLinks = [...document.querySelectorAll('.post-toc a[href^="#"]')];
-if (tocLinks.length) {
-  const heads = tocLinks.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1)))).filter(Boolean);
-  let queued = false;
-  const mark = () => {
-    queued = false;
-    let current = heads[0];
-    for (const h of heads) { if (h.getBoundingClientRect().top < 160) current = h; else break; }
-    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) current = heads[heads.length - 1];
-    tocLinks.forEach((a) => {
-      const on = decodeURIComponent(a.hash.slice(1)) === current?.id;
-      a.classList.toggle('is-active', on);
-      if (on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
-    });
-  };
-  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(mark); } }, { passive: true });
-  mark();
-}
-
 function openVault(vault, animate) {
   const body = document.querySelector('.post-content');
   const payload = vault.dataset.payload;
@@ -635,12 +615,19 @@ function openVault(vault, animate) {
   watchFinishLine();
 }
 
+// Locksmith (reading tool): locked posts cost a quarter less
+const lockPrice = (full) => (owned.has('reading:locksmith') ? Math.ceil(full * 0.75) : full);
+
 function setupVault(vault) {
   const id = 'post:' + vault.dataset.path;
-  const price = +vault.dataset.price;
+  const price = lockPrice(+vault.dataset.price);
   const btn = vault.querySelector('.vault-buy');
   const need = vault.querySelector('.vault-need');
   if (owned.has(id)) { openVault(vault, false); return; }
+  if (price !== +vault.dataset.price) {
+    vault.querySelector('.vault-text b').textContent = `${price} coins`;
+    btn.innerHTML = `${coinImg(16)} Unlock for ${price} <small class="vault-off">Locksmith −25%</small>`;
+  }
 
   const refresh = () => {
     const short = Math.max(0, price - coins);
@@ -731,14 +718,14 @@ function itemCard(kind, id, item) {
   art.className = 'item-stage';
   if (kind === 'skin') art.appendChild(skinPreview(id));
   else if (kind === 'trail') art.appendChild(trailPreview(id));
-  else if (kind === 'power' || kind === 'weather') art.appendChild(spriteCanvas(item.icon, P, 5));
+  else if (kind === 'power' || kind === 'weather' || kind === 'reading') art.appendChild(spriteCanvas(item.icon, P, 5));
   else art.appendChild(paletteSwatch(id));
   const info = document.createElement('div');
   info.className = 'item-info';
   let blurb = item.blurb;
   if (kind === 'weather' && id === 'live') {
-    const wx = store.get('wx', null);
-    if (wx) blurb += ` Right now: ${wx.label.toLowerCase()}, ${wx.temp}°C.`;
+    const wx = store.get('wx2', null);
+    if (wx) blurb += ` Right now${wx.city ? ` in ${wx.city}` : ''}: ${wx.label.toLowerCase()}, ${wx.temp}°C.`;
   }
   info.innerHTML = `<h3 class="item-name">${item.name}</h3><p class="item-blurb">${blurb}</p>`;
   const btn = document.createElement('button');
@@ -748,18 +735,20 @@ function itemCard(kind, id, item) {
 
   const key = kind + ':' + id;
   const free = !item.price;
+  // Power-ups and reading tools work as soon as you own them; the rest are equipped one at a time
+  const perk = kind === 'power' || kind === 'reading';
   const refresh = () => {
     const has = free || owned.has(key);
-    const on = kind !== 'power' && equipped[kind] === id;
+    const on = !perk && equipped[kind] === id;
     li.classList.toggle('is-owned', has);
-    li.classList.toggle('is-on', on || (kind === 'power' && has));
+    li.classList.toggle('is-on', on || (perk && has));
     btn.disabled = false;
     if (!has) {
       btn.innerHTML = `${coinImg(14)} ${item.price}`;
       btn.classList.toggle('too-pricey', coins < item.price);
       btn.setAttribute('aria-label', `Buy ${item.name} for ${item.price} coins`);
-    } else if (kind === 'power') {
-      btn.textContent = 'Active';
+    } else if (perk) {
+      btn.textContent = kind === 'reading' ? 'Owned' : 'Active';
       btn.disabled = true;
     } else {
       btn.textContent = on ? 'Equipped' : 'Equip';
@@ -775,7 +764,8 @@ function itemCard(kind, id, item) {
       sfx('buy');
       burstFrom(btn, 40);
       unlock('shopper');
-      if (kind !== 'power') equip(kind, id);
+      if (!perk) equip(kind, id);
+      if (kind === 'reading') say(`<span><small>${item.name}</small>Find it under the byline of any post</span>`);
     } else {
       sfx('select');
       equip(kind, id);
@@ -788,7 +778,7 @@ function itemCard(kind, id, item) {
   return li;
 }
 
-const CATALOGUE = { skin: SKINS, trail: TRAILS, power: POWERS, weather: WEATHERS, palette: PALETTES };
+const CATALOGUE = { skin: SKINS, trail: TRAILS, power: POWERS, reading: READING, weather: WEATHERS, palette: PALETTES };
 
 function setupShop(shop) {
   Object.entries(CATALOGUE).forEach(([kind, items]) => {
@@ -807,10 +797,12 @@ function setupShop(shop) {
 
   shop.querySelectorAll('.secret-item').forEach((li) => {
     const id = 'post:' + li.dataset.path;
-    const price = +li.dataset.price;
     const btn = li.querySelector('.item-btn');
+    let price = +li.dataset.price;
     const refresh = () => {
       const has = owned.has(id);
+      price = lockPrice(+li.dataset.price);
+      if (!has && price !== +li.dataset.price) btn.innerHTML = `${coinImg(14)} ${price}`;
       li.classList.toggle('is-owned', has);
       btn.classList.toggle('too-pricey', !has && coins < price);
       if (has) { btn.textContent = 'Read it ▶'; btn.setAttribute('aria-label', 'Read ' + li.querySelector('.item-name').textContent); }
@@ -826,6 +818,7 @@ function setupShop(shop) {
       refresh();
     });
     document.addEventListener('noitas:coins', refresh);
+    document.addEventListener('noitas:shop', refresh);
     refresh();
   });
 
@@ -834,6 +827,161 @@ function setupShop(shop) {
 }
 const shop = document.querySelector('.shop');
 if (shop) setupShop(shop);
+
+// ---------- Reading tools (bought in the shop) ----------
+// A post shows only the tools you own, as one quiet row of buttons under the byline.
+// Own none and the row never appears.
+const READ_SIZES = [0.9, 1, 1.1, 1.2, 1.35];
+const headerH = () => document.querySelector('.header')?.offsetHeight || 0;
+
+function setupReadingTools(bar) {
+  const content = document.querySelector('.post-content');
+  const article = document.querySelector('.post-single');
+  if (!content || !article) return;
+  const mine = (id) => owned.has('reading:' + id);
+  const path = location.pathname;
+  const tool = (html, label) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'read-tool';
+    b.innerHTML = html;
+    if (label) b.setAttribute('aria-label', label);
+    bar.appendChild(b);
+    return b;
+  };
+  const headingText = (h) => (h.querySelector('.h-text') || h).textContent.trim();
+
+  // Bookmark: remember the first block on screen; offer to jump back to it next time
+  if (mine('bookmark')) {
+    const blocks = () => [...content.children];
+    const mark = store.get('marks', {})[path];
+    const target = mark && mark.i > 1 ? blocks()[mark.i] : null;
+    if (target) {
+      const b = tool(`<span aria-hidden="true">↓</span> Continue${mark.h ? ': <span class="read-where"></span>' : ' where you left off'}`);
+      if (mark.h) b.querySelector('.read-where').textContent = mark.h;
+      b.classList.add('read-continue');
+      b.addEventListener('click', () => {
+        scrollTo({ top: target.getBoundingClientRect().top + scrollY - headerH() - 16, behavior: still ? 'auto' : 'smooth' });
+        b.remove();
+        sfx('select');
+      });
+    }
+    const end = document.querySelector('.post-footer');
+    let queued = false;
+    addEventListener('scroll', () => {
+      if (queued) return;
+      queued = true;
+      setTimeout(() => {
+        queued = false;
+        const marks = store.get('marks', {});
+        if (end && end.getBoundingClientRect().top < innerHeight) delete marks[path];   // finished: forget it
+        else {
+          const list = blocks();
+          const i = list.findIndex((el) => el.getBoundingClientRect().bottom > headerH() + 8);
+          if (i < 0) return;
+          let h = '';
+          for (let j = i; j >= 0; j--) if (/^H[23]$/.test(list[j].tagName)) { h = headingText(list[j]); break; }
+          marks[path] = { i, h: h.slice(0, 70), at: Date.now() };
+        }
+        store.set('marks', marks);
+      }, 500);
+    }, { passive: true });
+  }
+
+  // Reading glasses: text size, remembered across posts
+  if (mine('glasses')) {
+    let i = READ_SIZES.indexOf(store.get('textSize', 1));
+    if (i < 0) i = 1;
+    const smaller = tool('A<small>−</small>', 'Smaller text');
+    const bigger = tool('A<small>+</small>', 'Bigger text');
+    const apply = () => {
+      article.style.setProperty('--read-scale', READ_SIZES[i]);
+      store.set('textSize', READ_SIZES[i]);
+      smaller.disabled = i === 0;
+      bigger.disabled = i === READ_SIZES.length - 1;
+    };
+    smaller.addEventListener('click', () => { i = Math.max(0, i - 1); apply(); sfx('select'); });
+    bigger.addEventListener('click', () => { i = Math.min(READ_SIZES.length - 1, i + 1); apply(); sfx('select'); });
+    apply();
+  }
+
+  // Narrator: reads the post aloud with the browser's own voice, a block at a time,
+  // starting from where you are and marking the paragraph it's on
+  if (mine('narrator') && 'speechSynthesis' in window) {
+    const synth = speechSynthesis;
+    const b = tool('<span aria-hidden="true">▶</span> Listen');
+    let on = false, list = [], current = null;
+    const parts = () => [...content.querySelectorAll('h2, h3, p, li')].filter((el) =>
+      el.textContent.trim() && !el.closest('pre, table, .highlight, .flow, .split, .chart, figure') && !(el.tagName === 'P' && el.closest('li')));
+    const spoken = (el) => (/^H[23]$/.test(el.tagName) ? headingText(el) + '.' : el.textContent.trim());
+    const mark = (el) => { current?.classList.remove('is-reading'); current = el; el?.classList.add('is-reading'); };
+    const stop = () => {
+      on = false;
+      synth.cancel();
+      mark(null);
+      b.innerHTML = '<span aria-hidden="true">▶</span> Listen';
+      b.setAttribute('aria-pressed', 'false');
+    };
+    const speak = (k) => {
+      if (!on || k >= list.length) { stop(); return; }
+      const el = list[k];
+      mark(el);
+      const r = el.getBoundingClientRect();
+      if (r.top < headerH() || r.bottom > innerHeight) el.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' });
+      const u = new SpeechSynthesisUtterance(spoken(el));
+      u.lang = root.lang || 'en';
+      u.onend = () => speak(k + 1);
+      // No voice installed (common on Linux) or speech blocked: stop and say so, don't race ahead
+      u.onerror = (e) => {
+        if (e.error === 'interrupted' || e.error === 'canceled') return;
+        stop();
+        say('<span><small>Narrator</small>This browser has no voice to read with</span>');
+      };
+      synth.speak(u);
+    };
+    b.addEventListener('click', () => {
+      if (on) { stop(); return; }
+      list = parts();
+      if (!list.length) return;
+      on = true;
+      b.innerHTML = '<span aria-hidden="true">■</span> Stop';
+      b.setAttribute('aria-pressed', 'true');
+      synth.cancel();
+      const from = list.findIndex((el) => el.getBoundingClientRect().bottom > headerH() + 8);
+      speak(Math.max(0, from));
+    });
+    addEventListener('pagehide', () => synth.cancel());
+  }
+
+  // Reading lamp: focus mode hides everything around the post
+  if (mine('lamp')) {
+    const b = tool('Focus');
+    const exit = document.createElement('button');
+    exit.type = 'button';
+    exit.className = 'btn focus-exit';
+    exit.textContent = 'Exit focus';
+    document.body.appendChild(exit);
+    const set = (on) => {
+      root.classList.toggle('focus-read', on);
+      b.setAttribute('aria-pressed', String(on));
+      sfx('select');
+    };
+    b.addEventListener('click', () => set(!root.classList.contains('focus-read')));
+    exit.addEventListener('click', () => set(false));
+    // Esc leaves focus mode first (instead of opening the pause menu)
+    addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !root.classList.contains('focus-read') || menu?.open) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      set(false);
+    }, true);
+  }
+
+  bar.hidden = !bar.children.length;
+}
+
+const readBar = document.querySelector('.read-tools');
+if (readBar) setupReadingTools(readBar);
 
 // ---------- UI feel ----------
 // Mouse: hover ticks, click blips and pixel sparks. Touch screens get none of that,

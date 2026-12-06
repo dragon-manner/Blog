@@ -36,16 +36,26 @@ if (canvas && canvas.getContext && stage) {
   };
   const startLabel = hud.start?.textContent || 'Press start';
 
+  // The art is drawn on a grid of PX-sized pixels, but the canvas itself is full size,
+  // so things can move in single screen-pixel steps instead of jumping a whole art pixel.
   let PX = 4;
+  const q = (v) => Math.round(v * PX) / PX;   // snap to the screen grid (stays crisp)
   const GROUND = 6;
-  const GRAVITY = 300;
-  const FAST_FALL = 520;   // holding down pulls you to the ground faster
+  // Jump arc: same height and airtime as before, but it rises, hangs for a beat at the top
+  // and comes down a little quicker, so landings feel weighty instead of floaty.
+  const RISE = 300;        // gravity on the way up
+  const FALL = 480;        // gravity on the way down
+  const APEX = 0.6;        // gravity multiplier near the top while jump is held
+  const APEX_V = 15;       // "near the top" = vertical speed under this
+  const MAX_FALL = 210;    // terminal velocity
+  const FAST_FALL = 720;   // holding down pulls you to the ground faster
   const JUMP = -118;       // full jump (held)
   const JUMP_CUT = -72;    // let go early for a short hop
   const JUMP_2 = -100;     // double jump
   const COYOTE = 0.09;     // you can still jump just after running off an edge
   const BUFFER = 0.13;     // a press just before landing still counts
   const GLIDE = 26;        // fall speed cap while gliding
+  const LAND_T = 0.09;     // how long the landing crouch shows
 
   // Five zones; each level moves you to the next one
   const ZONES = [
@@ -73,7 +83,7 @@ if (canvas && canvas.getContext && stage) {
   let colors = heroColors('classic');
   let zone = 0, prevZone = 0, zoneScroll = 0;
 
-  const hero = { x: 0, y: 0, vy: 0, onGround: true, dead: false, blink: 0, fell: false };
+  const hero = { x: 0, y: 0, vy: 0, onGround: true, dead: false, blink: 0, fell: false, land: 0 };
   const HH = HERO.runA.length;
   const RAINBOW = ['#ff004d', '#ffa300', '#ffec27', '#00e436', '#29adff', '#ff77a8'];
 
@@ -102,9 +112,9 @@ if (canvas && canvas.getContext && stage) {
     else if (live) weather = { kind: live.kind, intensity: live.intensity, label: live.label, temp: live.temp, live: true };
     else weather = { kind: 'clear', intensity: 0 };
     fx = WEATHER_FX[weather.kind] || WEATHER_FX.clear;
-    // Christmas gets a light festive snowfall on dry days (looks only; gameplay follows the real sky)
+    // Christmas gets a light dusting of snow on dry days (looks only; gameplay follows the real sky)
     if (holiday === 'christmas' && !weather.charm && (weather.kind === 'clear' || weather.kind === 'cloudy')) {
-      weather = { ...weather, kind: 'snow', intensity: 0.4, festive: true };
+      weather = { ...weather, kind: 'snow', intensity: 0.18, festive: true };
     }
   }
 
@@ -113,7 +123,7 @@ if (canvas && canvas.getContext && stage) {
     const bits = [];
     if (holiday) bits.push(`${HOLIDAY_NAMES[holiday]} edition`);
     if (weather.charm) bits.push(`${weather.label} charm`);
-    else if (live) bits.push(`Your weather: ${live.label.toLowerCase()}, ${live.temp}°C`);
+    else if (live) bits.push(`${live.city ? `Weather in ${live.city}` : 'Your weather'}: ${live.label.toLowerCase()}, ${live.temp}°C`);
     else bits.push(`${season[0].toUpperCase()}${season.slice(1)} where you are`);
     if (fx.score > 1) bits.push(`score ×${fx.score}`);
     hud.env.textContent = bits.join(' · ');
@@ -266,7 +276,7 @@ if (canvas && canvas.getContext && stage) {
       drawSprite(c.getContext('2d'), rows, 0, 0, colors);
       spriteCache.set(key, c);
     }
-    ctx.drawImage(c, Math.round(x), Math.round(y));
+    ctx.drawImage(c, q(x), q(y));
   }
 
   function frames(name) {
@@ -310,20 +320,23 @@ if (canvas && canvas.getContext && stage) {
     PX = r.width < 600 ? 3 : 4;
     W = Math.max(1, Math.ceil(r.width / PX));
     H = Math.max(1, Math.ceil(r.height / PX));
-    canvas.width = W;
-    canvas.height = H;
+    canvas.width = W * PX;
+    canvas.height = H * PX;
+    ctx.imageSmoothingEnabled = false;
     groundY = H - GROUND;
     scaleW = Math.min(1, Math.max(0.72, W / 300));
     hero.x = Math.round(Math.min(W * 0.12, 56));
     if (hero.onGround) hero.y = groundY - HH;
 
+    // A calm night sky: a few soft white stars, the odd coloured one, slow twinkle
     stars = [];
-    const n = Math.round(W * (groundY - 10) / 150);
+    const n = Math.round(W * (groundY - 10) / 420);
     for (let i = 0; i < n; i++) {
-      stars.push({ x: Math.floor(rand(0, W)), y: Math.floor(rand(0, groundY - 16)), c: Math.floor(rand(0, 5)), p: rand(0, 6.28), s: rand(1.2, 3.5), big: Math.random() < 0.08 });
+      const tint = Math.random();
+      stars.push({ x: Math.floor(rand(0, W)), y: Math.floor(rand(0, groundY - 16)), c: tint < 0.8 ? 0 : tint < 0.92 ? 4 : 1, p: rand(0, 6.28), s: rand(0.5, 1.4), big: Math.random() < 0.05 });
     }
     makeClouds();
-    fireflies = Array.from({ length: Math.round(W / 30) }, () => ({ x: rand(0, W), y: rand(groundY - 30, groundY - 4), p: rand(0, 6.28), vx: rand(-4, 4), vy: rand(-3, 3) }));
+    fireflies = Array.from({ length: Math.round(W / 60) }, () => ({ x: rand(0, W), y: rand(groundY - 30, groundY - 4), p: rand(0, 6.28), vx: rand(-4, 4), vy: rand(-3, 3) }));
     things = things.filter((o) => o.x < W + 10);
     buildPalette();
     seedWeather();
@@ -380,15 +393,14 @@ if (canvas && canvas.getContext && stage) {
   function jump() {
     if (hero.dead || powers.rocket > 0) return;
     if (canGroundJump()) {
-      hero.vy = JUMP;
+      hero.vy = JUMP * (has('power:spring') ? 1.09 : 1);   // spring shoes: about 20% higher
       hero.onGround = false;
       lastGround = -9;
       bufferedAt = -1;
-      if (mode === 'play') N().sfx('jump');
-      dust(hero.x + 2, groundY - 1, 3);
+      if (mode === 'play') { N().sfx('jump'); dust(hero.x + 2, groundY - 1, 2); }
     } else if (mode === 'play' && airJumps > 0) {
       airJumps -= 1;
-      hero.vy = JUMP_2;
+      hero.vy = JUMP_2 * (has('power:spring') ? 1.09 : 1);
       N().sfx('jump2');
       puff(hero.x + 4, hero.y + HH, '#fff1e8');
     } else if (mode === 'play') {
@@ -423,6 +435,7 @@ if (canvas && canvas.getContext && stage) {
     hero.onGround = true;
     hero.y = groundY - HH;
     hero.blink = 0;
+    hero.land = 0;
     colors = heroColors(N().skin);
     shield = N().has('power:shield');
     airJumps = 0;
@@ -574,7 +587,7 @@ if (canvas && canvas.getContext && stage) {
     const powered = Object.values(powers).some((v) => v > 0);
     const options = [
       ['block', 30],
-      ['coins', 24],
+      ['coins', has('power:treasure') ? 36 : 24],
       ['blockCoins', score > 30 ? 12 : 0],
       ['pit', score > 40 ? 14 : 0],
       ['tall', score > 80 ? 13 : 0],
@@ -601,7 +614,7 @@ if (canvas && canvas.getContext && stage) {
     if (pick === 'roller') { addObst(z.roller, x, { v: 16 + Math.min(level, 8) * 2, roll: true }); gap = 0.3; }
     // Flyers come in at jump height: stay on the ground
     if (pick === 'flyer') addObst(flyerFor(), x, { y: groundY - HH - 8, v: 12 + Math.min(level, 8) * 2, fly: true, wob: rand(0, 6) });
-    if (pick === 'coins') addCoins(x, groundY - (Math.random() < 0.5 ? 20 : 9), Math.floor(rand(3, 7)), 5);
+    if (pick === 'coins') addCoins(x, groundY - (Math.random() < 0.5 ? 20 : 9), Math.floor(rand(3, 7)) + (has('power:treasure') ? 2 : 0), 5);
     if (pick === 'qblock') things.push({ kind: 'qblock', x, y: groundY - 24, w: 8, h: 8 });
 
     // Always leave room to land and jump again
@@ -618,7 +631,7 @@ if (canvas && canvas.getContext && stage) {
   }
 
   function burst(x, y, c = '#ffec27') {
-    for (let i = 0; i < 6; i++) sparks.push({ x, y, vx: rand(-25, 25), vy: rand(-40, -10), life: rand(0.3, 0.6), c: i % 2 ? c : '#fff1e8' });
+    for (let i = 0; i < 4; i++) sparks.push({ x, y, vx: rand(-22, 22), vy: rand(-34, -10), life: rand(0.2, 0.4), c: i % 2 ? c : '#fff1e8' });
   }
 
   function float(x, y, text, c = '#ffec27') {
@@ -632,10 +645,11 @@ if (canvas && canvas.getContext && stage) {
     return null;
   }
 
+  // Start with about as many drops as the steady fall holds, so the first seconds aren't busier
   function seedWeather() {
     drops = [];
     const k = weather.kind;
-    const n = k === 'rain' || k === 'storm' ? W * 0.5 * weather.intensity : k === 'snow' ? W * 0.9 * weather.intensity : 0;
+    const n = k === 'rain' || k === 'storm' ? W * 0.2 * weather.intensity : k === 'snow' ? W * 0.3 * weather.intensity : 0;
     for (let i = 0; i < n; i++) { const d = newDrop(rand(0, groundY)); if (d) drops.push(d); }
   }
 
@@ -748,20 +762,25 @@ if (canvas && canvas.getContext && stage) {
         lastGround = t;
       }
       if (!hero.onGround) {
-        const g = (down && hero.vy > -20 ? FAST_FALL : GRAVITY) * (mode === 'play' ? fx.gravity : 1);
-        hero.vy += g * dt;
+        // Rise, hang briefly at the top while jump is held, then drop a little faster
+        let g = hero.vy < 0 ? RISE : FALL;
+        if (held && Math.abs(hero.vy) < APEX_V && !hero.dead) g *= APEX;
+        if (down && hero.vy > -20) g = FAST_FALL;
+        hero.vy = Math.min(hero.vy + g * (mode === 'play' ? fx.gravity : 1) * dt, down ? MAX_FALL * 1.4 : MAX_FALL);
         if (held && hero.vy > GLIDE && has('power:glider') && !hero.dead) hero.vy = GLIDE;
         hero.y += hero.vy * dt;
         const floor = groundY - HH;
         const overPit = pitAt(cx);
         if (!hero.dead && hero.y >= floor && !overPit && !hero.fell) {
+          const impact = hero.vy;
           hero.y = floor;
           hero.vy = 0;
           hero.onGround = true;
           lastGround = t;
+          if (impact > 60) hero.land = LAND_T;
           if (mode === 'play') {
             airJumps = N().has('power:double-jump') ? 1 : 0;
-            dust(hero.x + 4, groundY - 1, 4);
+            dust(hero.x + 4, groundY - 1, impact > 120 ? 3 : 2);
             // Jump buffering: a press just before touching down jumps right away
             if (t - bufferedAt < BUFFER) { jump(); if (!held) release(); }
           }
@@ -780,11 +799,13 @@ if (canvas && canvas.getContext && stage) {
             hero.vy = JUMP;
           }
         }
-      } else if (mode !== 'over') {
+      } else if (mode === 'play') {
+        // A puff of dust every few steps, not a constant stream
         dustT -= dt;
-        if (dustT <= 0) { dust(hero.x + 1, groundY - 1); dustT = 0.12; }
+        if (dustT <= 0) { dust(hero.x + 1, groundY - 1); dustT = 0.3; }
       }
     }
+    if (hero.land > 0) hero.land -= dt;
 
     // Trail from the shop
     const tr = TRAILS[N().trail];
@@ -833,7 +854,7 @@ if (canvas && canvas.getContext && stage) {
           o.got = true;
           burst(o.x + 2, o.y + 2);
           if (mode === 'play') {
-            combo = t - lastCoin < 0.75 ? combo + 1 : 1;
+            combo = t - lastCoin < (has('power:combo') ? 1.5 : 0.75) ? combo + 1 : 1;
             lastCoin = t;
             const mult = combo >= 10 ? 3 : combo >= 5 ? 2 : 1;
             const value = powers.double > 0 ? 2 : 1;
@@ -895,7 +916,7 @@ if (canvas && canvas.getContext && stage) {
       if (d.k === 'r') {
         d.x += (d.vx - drift * 0.3) * dt; d.y += d.vy * dt;
         if (d.y >= groundY) {
-          if (Math.random() < 0.3) sparks.push({ x: d.x, y: groundY - 1, vx: rand(-15, 15), vy: rand(-30, -15), life: 0.15, c: pal.rain });
+          if (Math.random() < 0.1) sparks.push({ x: d.x, y: groundY - 1, vx: rand(-15, 15), vy: rand(-30, -15), life: 0.15, c: pal.rain });
           drops.splice(i, 1);
           continue;
         }
@@ -963,7 +984,7 @@ if (canvas && canvas.getContext && stage) {
     nextShot -= dt;
     if (dark && nextShot <= 0 && !shooting && skyClear()) {
       shooting = { x: rand(W * 0.3, W), y: rand(0, groundY * 0.3), life: 0.9 };
-      nextShot = rand(3, 7);
+      nextShot = rand(10, 20);
     }
     if (shooting) {
       shooting.x -= 110 * dt; shooting.y += 55 * dt; shooting.life -= dt;
@@ -982,7 +1003,7 @@ if (canvas && canvas.getContext && stage) {
 
   // ---------- Draw ----------
   function cloud(x, y, w, fill, shade) {
-    x = Math.round(x);
+    x = q(x);
     const a = Math.floor(w * 0.18), b = Math.floor(w * 0.5);
     ctx.fillStyle = shade;
     ctx.fillRect(x + 1, y + 4, w - 2, 2);
@@ -1036,15 +1057,17 @@ if (canvas && canvas.getContext && stage) {
     }
 
     if (dark) {
+      // Stars fade softly in and out instead of blinking on and off
       const show = skyClear() ? 1 : k === 'cloudy' ? 0.3 : 0;
       for (let i = 0; i < stars.length * show; i++) {
         const st = stars[i];
         const on = Math.sin(t * st.s + st.p);
-        if (on < -0.35) continue;
+        ctx.globalAlpha = 0.3 + 0.45 * (on + 1) / 2;
         ctx.fillStyle = ['#fff1e8', '#ffec27', '#29adff', '#ff77a8', '#c2c3c7'][st.c];
         ctx.fillRect(st.x, st.y, 1, 1);
-        if (st.big && on > 0.6) { ctx.fillRect(st.x - 1, st.y, 3, 1); ctx.fillRect(st.x, st.y - 1, 1, 3); }
+        if (st.big && on > 0.85) { ctx.globalAlpha = 0.35; ctx.fillRect(st.x - 1, st.y, 3, 1); ctx.fillRect(st.x, st.y - 1, 1, 3); }
       }
+      ctx.globalAlpha = 1;
       if (shooting) {
         for (let j = 0; j < 7; j++) {
           ctx.globalAlpha = Math.max(0, 1 - j / 7) * Math.min(1, shooting.life * 2);
@@ -1054,14 +1077,14 @@ if (canvas && canvas.getContext && stage) {
         ctx.globalAlpha = 1;
       }
       if (k !== 'storm' && k !== 'rain') {
-        const mx = W - 22, my = 6;
+        const mx = W - 22, my = W < 200 ? 15 : 6;   // phones: below the score line
         disc(mx + 3, my + 3, 9, '#fff1e8', 0.06);
         disc(mx + 3, my + 3, 6, '#fff1e8', 0.08);
         if (pal.moon) { disc(mx + 3, my + 3, 5, pal.moon); ctx.fillStyle = '#ab5236'; ctx.fillRect(mx + 1, my + 2, 2, 1); ctx.fillRect(mx + 4, my + 5, 1, 1); }
         else drawSprite(ctx, MOON, mx, my);
       }
     } else if (k === 'clear' || k === 'blossom' || k === 'aurora' || k === 'cloudy' || weather.festive) {
-      const sx = W - 26, sy = 5;
+      const sx = W - 26, sy = W < 200 ? 15 : 5;
       const pulse = still ? 0 : Math.round(Math.sin(t * 2));
       disc(sx + 4, sy + 4, 12 + pulse, '#fff6c0', k === 'cloudy' ? 0.08 : 0.14);
       disc(sx + 4, sy + 4, 8, '#fff6c0', k === 'cloudy' ? 0.1 : 0.2);
@@ -1084,25 +1107,37 @@ if (canvas && canvas.getContext && stage) {
     ctx.fillStyle = dark ? '#c2c3c7' : '#1d2b53';
     for (const b of birds) {
       const up = Math.floor(t * 6 + b.p) % 2;
-      const x = Math.round(b.x), y = Math.round(b.y);
+      const x = q(b.x), y = Math.round(b.y);
       ctx.globalAlpha = 0.65;
       ctx.fillRect(x, y + up, 1, 1); ctx.fillRect(x + 1, y + 1, 1, 1); ctx.fillRect(x + 2, y + up, 1, 1);
     }
     ctx.globalAlpha = 1;
   }
 
+  // Each parallax layer is sampled on whole art pixels, then slid by the leftover fraction
+  // so it glides at its own speed instead of stepping.
+  function slide(f) {
+    const at = scroll * f;
+    const whole = Math.floor(at);
+    ctx.save();
+    ctx.translate(-q(at - whole), 0);
+    return whole;
+  }
+
   function drawTerrain() {
-    const mtn = Math.floor(scroll * 0.1), far = Math.floor(scroll * 0.25), near = Math.floor(scroll * 0.6);
     const capH = Math.min(32, groundY * 0.5);
-    for (let x = 0; x < W; x++) {
+    const mtn = slide(0.1);
+    for (let x = 0; x <= W; x++) {
       const hm = peak(x + mtn);
       ctx.fillStyle = pal.mtn;
       ctx.fillRect(x, groundY - hm, 1, hm);
       if (hm > capH * pal.capAt) { ctx.fillStyle = pal.mtnCap; ctx.fillRect(x, groundY - hm, 1, Math.max(2, Math.round((hm - capH * pal.capAt) * 0.8))); }
     }
+    ctx.restore();
 
     // Far layer: hills with trees, dunes with cacti, or a city skyline
-    for (let x = 0; x < W; x++) {
+    const far = slide(0.25);
+    for (let x = 0; x <= W; x++) {
       const z = zoneAt(x, 0.25);
       const p = zp[z];
       if (ZONES[z].far === 'city') {
@@ -1144,9 +1179,11 @@ if (canvas && canvas.getContext && stage) {
       const colorsT = type === 'round' && season === 'autumn' ? { ...tc, a: [tc.a, mix(tc.a, '#ffec27', 0.4), mix(tc.a, '#ff004d', 0.35)][k % 3] } : tc;
       blit(rows, ax - 3, groundY - hf - rows.length + 2, colorsT, `${type}:${rows === TREES.blossom ? 'b' : rows === TREES.bare ? 'w' : rows === TREES.snowpine ? 's' : 'n'}:${z}:${type === 'round' && season === 'autumn' ? k % 3 : 0}`);
     }
+    ctx.restore();
 
     // Near layer
-    for (let x = 0; x < W; x++) {
+    const near = slide(0.6);
+    for (let x = 0; x <= W; x++) {
       const z = zoneAt(x, 0.6);
       const p = zp[z];
       if (ZONES[z].far === 'city') {
@@ -1162,6 +1199,7 @@ if (canvas && canvas.getContext && stage) {
         if (pal.snowy && ZONES[z].ground !== 'sand') { ctx.fillStyle = p.nearCap; ctx.fillRect(x, groundY - hn, 1, 1); }
       }
     }
+    ctx.restore();
     for (const cl of clouds) if (cl.near) cloud(cl.x, cl.y, cl.w, pal.cloud[0], pal.cloud[1]);
   }
 
@@ -1174,7 +1212,7 @@ if (canvas && canvas.getContext && stage) {
     ctx.fillStyle = p.dirt;
     ctx.fillRect(x0, groundY + 2, x1 - x0, GROUND - 2);
     ctx.fillStyle = p.dots;
-    const g = Math.floor(scroll) % 8;
+    const g = q(scroll % 8);
     for (let d = -g; d < x1; d += 8) {
       if (d + 6 < x0) continue;
       if (road) { if (d >= x0 && d + 3 <= x1) ctx.fillRect(d, groundY + 3, 3, 1); }
@@ -1183,7 +1221,9 @@ if (canvas && canvas.getContext && stage) {
   }
 
   function drawGround() {
-    const edge = prevZone === zone ? 0 : Math.max(0, Math.min(W, Math.round(W - (scroll - zoneScroll))));
+    // Where the new zone's ground starts; off the left edge once it has fully rolled in
+    const front = prevZone === zone ? -99 : q(W - (scroll - zoneScroll));
+    const edge = Math.max(0, Math.min(W, front));
     groundStrip(0, edge, zp[prevZone], ZONES[prevZone].ground === 'road');
     groundStrip(edge, W, zp[zone], ZONES[zone].ground === 'road');
 
@@ -1191,7 +1231,7 @@ if (canvas && canvas.getContext && stage) {
     const S = 6, s0 = Math.floor(scroll);
     const flowers = { spring: ['#ff77a8', '#fff1e8', '#ffec27'], summer: ['#ffec27', '#ffa300'], monsoon: ['#fff1e8'], autumn: ['#ffa300', '#ab5236'], winter: [] }[season];
     for (let k = Math.floor(s0 / S) - 1; k <= Math.floor((s0 + W) / S) + 1; k++) {
-      const x = Math.round(k * S + hash(k + 9) * 4 - scroll);
+      const x = q(k * S + hash(k + 9) * 4 - scroll);
       const z = zoneAt(x, 1);
       const gtype = ZONES[z].ground;
       const h = hash(k);
@@ -1215,7 +1255,7 @@ if (canvas && canvas.getContext && stage) {
     // Pits cut through the ground
     for (const o of things) {
       if (o.kind !== 'pit') continue;
-      const x = Math.round(o.x);
+      const x = q(o.x);
       const p = zp[zoneAt(x, 1)];
       ctx.fillStyle = p.pit;
       ctx.fillRect(x, groundY, o.w, GROUND);
@@ -1224,9 +1264,9 @@ if (canvas && canvas.getContext && stage) {
       ctx.fillRect(x + o.w, groundY, 1, GROUND);
     }
 
-    // A signpost marks where a new zone begins
-    if (edge > -8 && edge < W) {
-      const x = edge + 2;
+    // A signpost marks where a new zone begins, and scrolls away with the ground
+    if (front > -10 && front < W) {
+      const x = front + 2;
       ctx.fillStyle = '#ab5236'; ctx.fillRect(x + 3, groundY - 9, 1, 9);
       ctx.fillStyle = '#5f574f'; ctx.fillRect(x, groundY - 12, 8, 5);
       ctx.fillStyle = '#fff1e8'; ctx.fillRect(x + 1, groundY - 11, 6, 3);
@@ -1236,7 +1276,7 @@ if (canvas && canvas.getContext && stage) {
 
   function drawThings() {
     for (const o of things) {
-      const x = Math.round(o.x), y = Math.round(o.y);
+      const x = q(o.x), y = q(o.y);
       if (o.kind === 'obst') {
         const f = frames(o.s);
         const i = f.length > 1 ? Math.floor(t * (o.roll ? 10 : 8)) % f.length : 0;
@@ -1251,7 +1291,7 @@ if (canvas && canvas.getContext && stage) {
     for (const p of trail) {
       ctx.globalAlpha = Math.min(1, p.life * 3);
       ctx.fillStyle = p.c;
-      ctx.fillRect(Math.round(p.x), Math.round(p.y), p.w, 1);
+      ctx.fillRect(q(p.x), Math.round(p.y), p.w, 1);
     }
     ctx.globalAlpha = 1;
 
@@ -1265,22 +1305,29 @@ if (canvas && canvas.getContext && stage) {
       ctx.globalAlpha = 1;
     }
 
-    let frame = !hero.onGround ? HERO.jump : (Math.floor(t * (8 + speed / 12)) % 2 ? HERO.runA : HERO.runB);
-    if (hero.dead) frame = HERO.hurt;
+    // Run: two strides with a one-pixel bob. Air: up pose rising, legs down falling.
+    // Landing: a quick crouch.
+    const step = Math.floor(t * (8 + speed / 12)) % 2;
+    let frame = HERO.runA, lift = 0;
+    if (!hero.onGround) frame = hero.vy < 30 || powers.rocket > 0 ? HERO.jump : HERO.fall;
+    else if (hero.land > 0) { frame = HERO.land; lift = -1; }
+    else if (step) { frame = HERO.runB; lift = 1; }
+    if (hero.dead) { frame = HERO.hurt; lift = 0; }
     if (mode === 'over' && hero.y > H) frame = null;
-    if (still && mode === 'demo') frame = HERO.runA;
+    if (still && mode === 'demo') { frame = HERO.runA; lift = 0; }
     const flicker = hero.blink > 0 && Math.floor(t * 16) % 2;
     let skin = colors;
     if (powers.star > 0) {
       const c = RAINBOW[Math.floor(t * 14) % RAINBOW.length];
       skin = { ...colors, R: c, B: RAINBOW[(Math.floor(t * 14) + 3) % RAINBOW.length] };
-      if (Math.random() < 0.5) sparks.push({ x: hero.x + rand(0, 8), y: hero.y + rand(0, HH), vx: -20, vy: 0, life: 0.2, c, g: 0 });
+      if (Math.random() < 0.25) sparks.push({ x: hero.x + rand(0, 8), y: hero.y + rand(0, HH), vx: -20, vy: 0, life: 0.2, c, g: 0 });
     }
-    const hy = Math.round(hero.y);
+    const hy = q(hero.y);
     if (frame && !flicker) {
-      drawSprite(ctx, frame, hero.x, hy, skin);
+      const top = hy - lift;
+      drawSprite(ctx, frame, hero.x, top, skin);
       const hat = holiday === 'christmas' ? HATS.santa : holiday === 'halloween' ? HATS.witch : holiday === 'newyear' ? HATS.party : null;
-      if (hat) blit(hat, hero.x, hy - 3, undefined, `hat:${holiday}`);
+      if (hat) blit(hat, hero.x, top - 3, undefined, `hat:${holiday}`);
     }
     if (powers.rocket > 0 && !hero.dead) {
       ctx.fillStyle = Math.floor(t * 20) % 2 ? '#ffec27' : '#ffa300';
@@ -1293,16 +1340,18 @@ if (canvas && canvas.getContext && stage) {
 
   function drawWeather() {
     for (const d of drops) {
-      const x = Math.round(d.x), y = Math.round(d.y);
+      const x = q(d.x), y = q(d.y);
       if (d.k === 'r') {
-        ctx.globalAlpha = 0.55;
+        ctx.globalAlpha = 0.5;
         ctx.fillStyle = pal.rain;
         ctx.fillRect(x, y, 1, 3);
         if (weather.kind === 'storm') ctx.fillRect(x - 1, y + 2, 1, 2);
       } else if (d.k === 's') {
-        ctx.globalAlpha = 0.9;
+        // Festive snow is a light dusting of single flakes; real snow has some bigger ones
+        const big = d.big && !weather.festive;
+        ctx.globalAlpha = weather.festive ? 0.6 : 0.85;
         ctx.fillStyle = pal.snow;
-        ctx.fillRect(x, y, d.big ? 2 : 1, d.big ? 2 : 1);
+        ctx.fillRect(x, y, big ? 2 : 1, big ? 2 : 1);
       } else {
         ctx.globalAlpha = 0.95;
         ctx.fillStyle = d.c;
@@ -1361,18 +1410,18 @@ if (canvas && canvas.getContext && stage) {
       ctx.fillRect(x, y, 1, 1);
       if (x % 6 === 3) {
         const i = Math.floor(x / 6);
-        const on = still || (Math.floor(t * 2) + i) % 3 !== 0;
+        const on = still || (Math.floor(t * 0.8) + i) % 3 !== 0;
         ctx.fillStyle = set[i % set.length];
         ctx.globalAlpha = on ? 1 : 0.35;
         ctx.fillRect(x, y + 1, 1, 2);
-        if (on) { ctx.globalAlpha = 0.2; ctx.fillRect(x - 1, y + 1, 3, 3); }
+        if (on) { ctx.globalAlpha = 0.12; ctx.fillRect(x - 1, y + 1, 3, 3); }
         ctx.globalAlpha = 1;
       }
     }
   }
 
   function draw() {
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.setTransform(PX, 0, 0, PX, 0, 0);
     ctx.clearRect(0, 0, W, H);
     if (shake > 0 && !still) ctx.translate(Math.round(rand(-1, 1)), Math.round(rand(-1, 1)));
 
@@ -1384,7 +1433,7 @@ if (canvas && canvas.getContext && stage) {
 
     for (const p of sparks) {
       ctx.fillStyle = p.c;
-      ctx.fillRect(Math.round(p.x), Math.round(p.y), 1, 1);
+      ctx.fillRect(q(p.x), q(p.y), 1, 1);
     }
     for (const f of floats) {
       if (f.life < 0.25 && Math.floor(t * 20) % 2) continue;
