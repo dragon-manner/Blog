@@ -74,8 +74,6 @@ And zoomed out to overall mobile OS market share — Android and iOS dominate at
 
 {{< split value="1" title="Mobile OS market: mainstream vs alternative" highlight="GrapheneOS, LineageOS, Arch, Ubuntu" rest="Android + iOS" >}}
 
-I have been running in that 1%.
-
 ---
 
 ## Part 3 — Installing Ubuntu + XFCE on the Tab
@@ -175,4 +173,4 @@ Then swipe away or end the Termux session from the notification. Kill VNC first,
 
 ## Wrapping Up
 
-If you understood something nice and interesting and learned something from the blog, check out my **[GitHub](https://github.com/)** for more interesting stuff and normal Padre utility experience to scientists amen o fortuna.
+If you understood something nice and interesting and learned something from the blog, check out my **[GitHub](https://github.com/BurhanRajkot)** for more interesting stuff and normal Padre utility experience to scientists amen o fortuna.

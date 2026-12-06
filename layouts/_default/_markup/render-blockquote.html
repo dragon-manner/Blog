@@ -16,7 +16,7 @@
 {{- end -}}
 {{- if $kind -}}
 <aside class="callout callout-{{ $kind }}" role="note">
-<p class="callout-label"><span class="callout-icon" aria-hidden="true"></span>{{ $label }}</p>
+<p class="callout-label">{{ $label }}</p>
 {{ $text | safeHTML }}
 </aside>
 {{- else -}}

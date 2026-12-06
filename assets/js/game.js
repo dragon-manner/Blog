@@ -857,7 +857,7 @@ function setupReadingTools(bar) {
     const mark = store.get('marks', {})[path];
     const target = mark && mark.i > 1 ? blocks()[mark.i] : null;
     if (target) {
-      const b = tool(`<span aria-hidden="true">↓</span> Continue${mark.h ? ': <span class="read-where"></span>' : ' where you left off'}`);
+      const b = tool(`<span aria-hidden="true">↓</span> <span class="read-label">Continue${mark.h ? ':' : ' where you left off'}</span>${mark.h ? '<span class="read-where"></span>' : ''}`);
       if (mark.h) b.querySelector('.read-where').textContent = mark.h;
       b.classList.add('read-continue');
       b.addEventListener('click', () => {

@@ -18,16 +18,17 @@ export const EXTRA = {
   v: '#e8c27a', // sand
 };
 
-// The hero: R cap, S skin, K eyes, B shirt, P trousers
+// The hero: R cap (W shine), h hair, S skin, K eyes, B shirt, P jeans, D shoes.
+// Skins recolour R, S, K, B and P; hair and shoes keep their colours.
 export const HERO = {
-  runA: ['..RRRR..', '.RRRRRRR', '..SSKS..', '..SSSS..', '.BBBBBB.', 'S.BBBB.S', '..BBBB..', '..PPPP..', '.PP..PP.', '.P....P.'],
-  runB: ['..RRRR..', '.RRRRRRR', '..SSKS..', '..SSSS..', '.BBBBBB.', '.SBBBBS.', '..BBBB..', '..PPPP..', '..PP.P..', '..P..PP.'],
-  jump: ['..RRRR..', '.RRRRRRR', '..SSKS..', 'S.SSSS.S', '.BBBBBB.', '..BBBB..', '..BBBB..', '..PPPP..', '.PP..PP.', 'P......P'],
+  runA: ['..RRRR..', '.RRRWRRR', '.hSSKS..', '..SSSS..', '.BBBBBB.', 'S.BBBB.S', '..BBBB..', '..PPPP..', '.PP..PP.', 'DD....DD'],
+  runB: ['..RRRR..', '.RRRWRRR', '.hSSKS..', '..SSSS..', '.BBBBBB.', '.SBBBBS.', '..BBBB..', '..PPPP..', '..PP.P..', '..D..DD.'],
+  jump: ['..RRRR..', '.RRRWRRR', '.hSSKS..', 'S.SSSS.S', '.BBBBBB.', '..BBBB..', '..BBBB..', '..PPPP..', '.PP..PP.', 'D......D'],
   // Coming down: arms out, legs reaching for the ground
-  fall: ['..RRRR..', '.RRRRRRR', '..SSKS..', 'S.SSSS.S', '.BBBBBB.', '..BBBB..', '..BBBB..', '..PPPP..', '..P..P..', '.PP..PP.'],
+  fall: ['..RRRR..', '.RRRWRRR', '.hSSKS..', 'S.SSSS.S', '.BBBBBB.', '..BBBB..', '..BBBB..', '..PPPP..', '..P..P..', '.DD..DD.'],
   // Landing crouch, one row shorter (drawn a pixel lower so the feet stay on the ground)
-  land: ['..RRRR..', '.RRRRRRR', '..SSKS..', '..SSSS..', '.BBBBBB.', 'S.BBBB.S', '..PPPP..', '.PP..PP.', '.P....P.'],
-  hurt: ['..RRRR..', '.RRRRRRR', '..SXSX..', '..SSSS..', 'SBBBBBBS', '..BBBB..', '..BBBB..', '..PPPP..', '.PP..PP.', '.P....P.'],
+  land: ['..RRRR..', '.RRRWRRR', '.hSSKS..', '..SSSS..', '.BBBBBB.', 'S.BBBB.S', '..PPPP..', '.PP..PP.', 'DD....DD'],
+  hurt: ['..RRRR..', '.RRRWRRR', '.hSXSX..', '..SSSS..', 'SBBBBBBS', '..BBBB..', '..BBBB..', '..PPPP..', '.PP..PP.', 'DD....DD'],
 };
 
 // Holiday hats, drawn over the cap (2 rows above the hero's head)
@@ -145,14 +146,14 @@ export const ICON_AURORA = ['KKKKKKKKKK', 'KPPKKKKPPK', 'KGPPKKPPGK', 'KGGPPPPGG
 // ---------- Shop catalogue ----------
 // Runner skins: colour swaps on the hero's letters
 export const SKINS = {
-  classic: { name: 'Classic', price: 0, map: {}, blurb: 'Red cap, blue shirt. The original.' },
+  classic: { name: 'Classic', price: 0, map: { S: '#ffccaa', P: '#3b4a80', D: '#1d2b53' }, blurb: 'Red cap, blue shirt, jeans. The original.' },
   ninja: { name: 'Ninja', price: 40, map: { R: '#000000', B: '#1d2b53', P: '#000000', K: '#ff004d' }, blurb: 'Moves quietly. Still trips on crates.' },
   slime: { name: 'Slime', price: 50, map: { R: '#00e436', S: '#00e436', B: '#008751', P: '#008751', K: '#1d2b53' }, blurb: 'Squishy hero, same jump.' },
   knight: { name: 'Knight', price: 60, map: { R: '#c2c3c7', B: '#c2c3c7', P: '#5f574f', S: '#ffccaa' }, blurb: 'Full plate, zero extra defence.' },
   robot: { name: 'Robot', price: 80, map: { R: '#83769c', S: '#c2c3c7', K: '#ff004d', B: '#5f574f', P: '#83769c' }, blurb: 'Beep. Boop. Jump.' },
   hacker: { name: 'Hacker', price: 90, map: { R: '#000000', S: '#ffccaa', K: '#00e436', B: '#000000', P: '#1d2b53' }, blurb: 'Hoodie up, green text, no sleep.' },
   astronaut: { name: 'Astronaut', price: 100, map: { R: '#fff1e8', S: '#29adff', K: '#1d2b53', B: '#fff1e8', P: '#c2c3c7' }, blurb: 'Dressed for the moon, running on grass.' },
-  gold: { name: 'Golden', price: 120, map: { R: '#ffa300', B: '#ffec27', P: '#ffa300' }, blurb: 'For people with too many coins.' },
+  gold: { name: 'Golden', price: 120, map: { R: '#ffa300', B: '#ffec27', P: '#ffa300', S: '#ffccaa' }, blurb: 'For people with too many coins.' },
 };
 
 // Trails: particles the hero leaves behind on a run

@@ -1,4 +1,4 @@
-{{- /* A left-to-right chain of steps, drawn in the site's pixel style (stacks vertically on phones).
+{{- /* A left-to-right chain of steps joined by arrows (stacks vertically on phones).
        Usage:
          {{< flow title="Linux → Android → Google" >}}
          Linux kernel | Open-source OS kernel
@@ -18,7 +18,6 @@
   <ol class="flow-steps">
     {{- range $i, $s := $steps }}
     <li class="flow-step">
-      <span class="flow-no" aria-hidden="true">{{ add $i 1 }}</span>
       <b class="flow-name">{{ $s.name }}</b>
       {{- with $s.note }}<span class="flow-note">{{ . }}</span>{{ end }}
     </li>

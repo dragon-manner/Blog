@@ -6,6 +6,6 @@
 {{- $label := cond $shell "Terminal" (cond (eq $lang "") "Output" $lang) -}}
 {{- with .Attributes.title }}{{ $label = . }}{{ end -}}
 <figure class="code-block{{ if or $shell (eq $lang "") }} is-wrap{{ end }}{{ if eq $lang "" }} is-output{{ end }}">
-<figcaption class="code-head"><span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="code-label">{{ $label }}</span>{{ if ne $lang "" }}<button class="code-copy" type="button">Copy</button>{{ end }}</figcaption>
+<figcaption class="code-head"><span class="code-label">{{ $label }}</span>{{ if ne $lang "" }}<button class="code-copy" type="button">Copy</button>{{ end }}</figcaption>
 {{ highlight .Inner (cond (eq $lang "") "text" $lang) "" }}
 </figure>
