@@ -233,6 +233,7 @@ button#theme-toggle:focus-visible { outline: 3px solid currentColor; outline-off
   .paginav { grid-template-columns: 1fr; }
   .paginav .next { grid-column: auto; text-align: left; }
   .footer { display: grid; justify-content: start; }
+  .foot-links { column-gap: 0.8rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
