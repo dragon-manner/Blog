@@ -1,4 +1,5 @@
 <a class="door door-gamedev" href="{{ .RelPermalink }}" style="view-transition-name: world-gamedev">
+  {{ partial "scene.html" (dict "hero" true) }}
   <span class="door-name">{{ .Title }}</span>
   <span class="door-note">{{ .Description }} <b>{{ partial "worlds/count.html" . }}</b></span>
 </a>

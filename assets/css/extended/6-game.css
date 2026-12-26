@@ -1,12 +1,12 @@
 /* =========================================================
-   The game: a banner on the home page that fills the window once you press Play
+   The game (/play/): a banner that fills the window once you press Play
    ========================================================= */
 .cabinet { position: relative; height: clamp(30rem, 74svh, 42rem); margin: 0 calc(50% - 50vw); overflow: hidden; font-family: var(--pixel); color: #fff; background: #20223f; border-bottom: 4px solid #0d0c1c; }
 .cabinet canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; opacity: 0; transition: opacity 0.3s; }
 .cabinet.is-ready canvas { opacity: 1; }
 .is-playing { overflow: hidden; }
 .is-playing .cabinet { position: fixed; inset: 0; z-index: 100; height: 100dvh; margin: 0; border: 0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.is-playing :is(.header, .doors, .latest, .hello, .footer) { visibility: hidden; }
+.is-playing :is(.header, .play-more, .footer) { visibility: hidden; }
 
 .g-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 2.9rem; padding: 0.35rem 1.1rem; font-family: var(--pixel); font-size: 1.15rem; font-weight: 600; line-height: 1.15; color: #fff; background: #3d4275; border: 3px solid #0d0c1c; box-shadow: inset 0 -4px 0 rgb(0 0 0 / 0.28), inset 0 3px 0 rgb(255 255 255 / 0.14); }
 .g-btn:is(:hover, :focus-visible) { background: #565c9c; }
@@ -18,7 +18,7 @@
 
 /* Title */
 .g-title { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: flex-start; width: min(100%, calc(var(--main-width) + var(--gap) * 2)); margin: 0 auto; padding: clamp(1rem, 4.5vh, 2.5rem) var(--gap) 1.1rem; }
-.g-logo { font-family: var(--wordmark); font-weight: 700; font-size: clamp(4.5rem, 2.5rem + 8vw, 8.5rem); line-height: 0.85; letter-spacing: 0.01em; color: #feae34; text-shadow: 0 0.045em 0 #e43b44, 0 0.09em 0 #a22633, 0.03em 0.13em 0 #20223f, -0.03em 0.13em 0 #20223f, 0.035em 0 0 #20223f, -0.035em 0 0 #20223f, 0 -0.035em 0 #20223f; }
+.g-logo { font-family: var(--wordmark); font-weight: 700; font-size: clamp(3.5rem, 2.2rem + 6vw, 7rem); line-height: 0.85; letter-spacing: 0.01em; color: #feae34; text-shadow: 0 0.045em 0 #e43b44, 0 0.09em 0 #a22633, 0.03em 0.13em 0 #20223f, -0.03em 0.13em 0 #20223f, 0.035em 0 0 #20223f, -0.035em 0 0 #20223f, 0 -0.035em 0 #20223f; }
 .g-box { max-width: 29rem; margin: 1.75rem 4px 0; padding: 1rem 1.2rem 1.2rem; background: #20223f; box-shadow: 0 -4px 0 0 #0d0c1c, 0 4px 0 0 #0d0c1c, -4px 0 0 0 #0d0c1c, 4px 0 0 0 #0d0c1c; }
 .g-box p { margin-bottom: 0.9rem; font-family: var(--sans); font-size: 1.1rem; line-height: 1.45; }
 .g-play { min-width: 8rem; font-size: 1.35rem; }
@@ -68,7 +68,7 @@
 @media (max-width: 767px) {
   .cabinet { height: clamp(34rem, 82svh, 44rem); }
   .g-title { padding-top: 1.4rem; }
-  .g-logo { font-family: var(--wordmark); font-weight: 700; font-size: clamp(4.2rem, 23vw, 6.5rem); }
+  .g-logo { font-family: var(--wordmark); font-weight: 700; font-size: clamp(3rem, 15.5vw, 5rem); }
   .g-box { margin-top: 1.3rem; }
   .g-box { width: calc(100% - 8px); padding-inline: 1rem; }
   .g-box p { font-size: 1.05rem; }

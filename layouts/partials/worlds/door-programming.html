@@ -1,10 +1,9 @@
+{{- /* A closed laptop: the lid lifts off the keyboard when you reach for it */ -}}
 <a class="door door-programming" href="{{ .RelPermalink }}" style="view-transition-name: world-programming">
-  <span class="dp-bar" aria-hidden="true"><b>~/programming</b></span>
-  <span class="dp-body" aria-hidden="true">
-    <span><em>$</em> ls -t</span>
-    {{- range first 2 .RegularPages.ByDate.Reverse }}<span class="dp-file">{{ .Slug | default .File.ContentBaseName }}.md</span>{{ end }}
-    <span><em>$</em> <u></u></span>
+  <span class="dl-deck" aria-hidden="true"></span>
+  <span class="dl-lid">
+    <span class="dl-stickers" aria-hidden="true"><i class="st-braces">{ }</i><i class="st-works">works on my machine</i><i class="st-face"></i></span>
+    <span class="door-name">{{ .Title }}</span>
+    <span class="door-note">{{ .Description }} <b>{{ partial "worlds/count.html" . }}</b></span>
   </span>
-  <span class="door-name">{{ .Title }}</span>
-  <span class="door-note">{{ .Description }} <b>{{ partial "worlds/count.html" . }}</b></span>
 </a>

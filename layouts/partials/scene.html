@@ -1,0 +1,7 @@
+{{- /* The pixel landscape: sky, drifting clouds and land, painted once from the game's art (static/images/scene).
+       Pure CSS, no script (2-pixel.css). Context: dict of what else is in it: "reader", "walker", "hero" */ -}}
+<span class="scene" aria-hidden="true"><i class="sc-clouds"></i><i class="sc-land"></i>
+{{- if .reader }}<i class="sc-tree"></i><i class="sc-reader"></i><i class="sc-butterfly"></i>{{ end }}
+{{- if .walker }}<i class="sc-slime"></i>{{ end }}
+{{- if .hero }}<i class="sc-hero"></i>{{ end -}}
+</span>

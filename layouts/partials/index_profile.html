@@ -1,11 +1,36 @@
-{{- /* Home: the game banner, four doors into the four sections, the latest posts, and a hello */ -}}
+{{- /* Home: who's writing, the newest post, the four sections, then older posts. The game isn't here; it lives at /play/ */ -}}
 {{- $p := site.Params.profileMode }}
 {{- $pages := (where site.RegularPages "Section" "in" site.Params.mainSections).ByDate.Reverse }}
+<section class="hero">
+  {{ partial "scene.html" (dict "reader" true) }}
+  <div class="hero-in">
+    <div class="hero-text">
+      <h1 class="g-logo">{{ site.Title }}</h1>
+      <div class="hero-box">
+        <p><strong>{{ $p.title }}.</strong> {{ $p.subtitle }}</p>
+        <a href="{{ "about/" | relURL }}">More about me</a>
+      </div>
+    </div>
+    <figure class="billboard">{{ partial "photo.html" (dict "sizes" "(max-width: 767px) 9rem, 14rem") }}</figure>
+  </div>
+</section>
 
-{{ partial "cabinet.html" (dict "title" site.Title "text" $p.subtitle "skip" (dict "href" "#read" "label" "Skip to the blog")) }}
+{{- with index $pages 0 }}
+<section class="latest" aria-labelledby="latest-title">
+  <a class="feature" href="{{ .RelPermalink }}" data-path="{{ .RelPermalink }}">
+    <span class="card-art" data-in="{{ .Section }}" aria-hidden="true"><img src="{{ cond (isset .Params "art") (printf "sprites/art-%s.svg" .Params.art) (printf "sprites/%s.svg" .Section) | relURL }}" alt=""></span>
+    <span class="card-text">
+      <span class="card-kicker">Latest post in {{ .CurrentSection.Title }}<em class="card-read" hidden>Read</em></span>
+      <h2 class="card-title" id="latest-title">{{ .Title }}</h2>
+      {{- with .Description }}<span class="card-desc">{{ . }}</span>{{ end }}
+      <span class="feature-end"><span class="btn is-main">Read it</span><span class="card-meta"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 Jan 2006" }}</time> <span>{{ .ReadingTime }} min read</span></span></span>
+    </span>
+  </a>
+</section>
+{{- end }}
 
-<section class="doors" id="read" aria-labelledby="doors-title">
-  <h2 id="doors-title" class="px-heading">Pick a world</h2>
+<section class="doors" aria-labelledby="doors-title">
+  <h2 id="doors-title" class="px-heading">What I write about</h2>
   <div class="door-grid">
     {{- range site.Params.mainSections }}
     {{- with site.GetPage (printf "/%s" .) }}{{ partial (printf "worlds/door-%s.html" .Section) . }}{{ end }}
@@ -13,23 +38,11 @@
   </div>
 </section>
 
-<section class="latest" aria-labelledby="latest-title">
-  <h2 id="latest-title" class="px-heading">Latest posts</h2>
+{{- with first 6 (after 1 $pages) }}
+<section class="more" aria-labelledby="more-title">
+  <h2 id="more-title" class="px-heading">More posts</h2>
   <ol class="cards">
-    {{- range first 5 $pages }}{{ partial "entry-row.html" (dict "page" . "h" 3) }}{{ end }}
+    {{- range . }}{{ partial "entry-row.html" (dict "page" . "h" 3) }}{{ end }}
   </ol>
 </section>
-
-<section class="hello" aria-labelledby="hello-title">
-  <figure class="hello-photo pixel-box">{{ partial "photo.html" (dict "sizes" "(max-width: 767px) 92vw, 26rem" "lazy" true) }}</figure>
-  <div class="hello-text">
-    <h2 id="hello-title">{{ $p.title }}</h2>
-    <p>{{ $p.subtitle }}</p>
-    <ul class="btn-row">
-      <li><a class="btn is-main" href="{{ "about/" | relURL }}">More about me</a></li>
-      {{- range site.Params.socialIcons }}
-      <li><a class="btn" href="{{ .url }}"{{ if not (hasPrefix .url "mailto:") }} target="_blank" rel="noopener"{{ end }}>{{ partial "social-name.html" .name }}</a></li>
-      {{- end }}
-    </ul>
-  </div>
-</section>
+{{- end }}

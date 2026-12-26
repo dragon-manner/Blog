@@ -1,4 +1,4 @@
-// The game on the home page (and the 404 page): draws the simulation from sim.js, reads input,
+// The game on /play/: draws the simulation from sim.js, reads input,
 // and runs the title, pause and results screens. While the demo plays it's just a banner;
 // pressing Play fills the window.
 import { buildLevel, newRun, step, DT, TILE, ROWS, CELL, HOME, HH, HW, walkerX, walkerDir, flyerY, liftY, fallY } from './sim.js';
@@ -338,7 +338,7 @@ if (ctx) {
         <div class="g-got">${[0, 1, 2].map((i) => `<span class="${gems >> i & 1 ? 'got' : ''}" style="--i:${i}">${icon(GEM, 3)}</span>`).join('')}</div>
         <p class="g-sum">${ICON.coin} <b>+${found}</b> coins <span>${took.toFixed(1)}s${best && old.t ? ', new best' : ''}</span></p>
         <div class="g-col">${next ? btn('next', `Next: ${STAGES[stageNo + 1].no} ${WORLDS[STAGES[stageNo + 1].world].name}`, true) : btn('quit', 'That was the last one. Nice.', true)}
-        <a class="g-btn" href="${world.href}">Open ${world.section}</a><div class="g-row">${btn('again', 'Play again')}${btn('quit', 'Back to the blog')}</div></div>`);
+        <a class="g-btn" href="${world.href}">Open ${world.section}</a><div class="g-row">${btn('again', 'Play again')}${btn('quit', 'Quit')}</div></div>`);
     }, 900);
   }
 
@@ -350,14 +350,14 @@ if (ctx) {
       if (mode !== 'over') return;
       panel(`<p class="g-kicker">${STAGES[stageNo].no} · ${WORLDS[lv.world].name}</p><h2>Out of hearts</h2>
         <p class="g-sum">${ICON.coin} You keep the <b>${found}</b> coins you found.</p>
-        <div class="g-col">${btn('retry', from ? 'Back to the checkpoint' : 'Try again', true)}<div class="g-row">${from ? btn('again', 'Start over') : ''}${btn('quit', 'Back to the blog')}</div></div>`);
+        <div class="g-col">${btn('retry', from ? 'Back to the checkpoint' : 'Try again', true)}<div class="g-row">${from ? btn('again', 'Start over') : ''}${btn('quit', 'Quit')}</div></div>`);
     }, 650);
   }
 
   function pause() {
     if (mode !== 'play') return;
     mode = 'pause'; music.hold(); input.jump = false;
-    panel(`<p class="g-kicker">${STAGES[stageNo].no} · ${WORLDS[lv.world].name}</p><h2>Paused</h2><div class="g-col">${btn('resume', 'Keep playing', true)}${btn('again', 'Restart stage')}${soundRow()}${btn('quit', 'Back to the blog')}</div>`);
+    panel(`<p class="g-kicker">${STAGES[stageNo].no} · ${WORLDS[lv.world].name}</p><h2>Paused</h2><div class="g-col">${btn('resume', 'Keep playing', true)}${btn('again', 'Restart stage')}${soundRow()}${btn('quit', 'Quit')}</div>`);
   }
   function resume() { panel(''); mode = 'play'; last = 0; acc = 0; music.resume(theme); wake(); }
 

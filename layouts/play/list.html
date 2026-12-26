@@ -1,0 +1,14 @@
+{{- /* The game's own page, linked from the footer. The blog is the main thing; this is a side quest. */ -}}
+{{- define "main" }}
+{{ partial "cabinet.html" (dict "title" .Title "text" .Description "skip" (dict "href" ("" | relURL) "label" "Back to the blog")) }}
+<div class="play-more">
+  <section>
+    <h2>How to play</h2>
+    <p>He runs on his own. Press Space to jump, hold it to jump further, and press again in the air for a second jump. The down arrow smashes through crates. On a phone, tap to jump and swipe down to smash.</p>
+  </section>
+  <section>
+    <h2>Coins</h2>
+    <p>Spend them on skins and trails in the <a href="{{ "shop/" | relURL }}">shop</a>. Reading a post to the end earns some too.</p>
+  </section>
+</div>
+{{- end }}

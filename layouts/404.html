@@ -1,3 +1,14 @@
 {{- define "main" }}
-{{ partial "cabinet.html" (dict "title" "404" "text" "This page doesn't exist. The link might be wrong, or the post moved. The game still works, though." "skip" (dict "href" ("" | relURL) "label" "Go home")) }}
+<section class="hero hero-404">
+  {{ partial "scene.html" (dict "reader" true) }}
+  <div class="hero-in">
+    <div class="hero-text">
+      <h1 class="g-logo">404</h1>
+      <div class="hero-box">
+        <p>This page doesn't exist. The link might be wrong, or the post moved.</p>
+        <a href="{{ "" | relURL }}">Go to the home page</a>
+      </div>
+    </div>
+  </div>
+</section>
 {{- end }}

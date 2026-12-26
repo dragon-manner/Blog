@@ -122,11 +122,6 @@ ignoreFiles = ['/charts/[^/]+\.html$']
     url    = "/about/"
     weight = 6
 
-  [[menu.main]]
-    name   = "Shop"
-    url    = "/shop/"
-    weight = 7
-
 # ------------ Markup / Code Highlighting ------------
 [markup]
 

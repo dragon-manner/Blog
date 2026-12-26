@@ -1,7 +1,8 @@
-{{- /* Game Dev keeps the pixel look: a scene from the game, then posts as cartridges */ -}}
+{{- /* Game Dev keeps the pixel look: a scene from the game, then the posts */ -}}
 {{- define "main" }}
 <div class="gd" style="view-transition-name: world-gamedev">
   <header class="gd-scene">
+    {{ partial "scene.html" (dict "walker" true) }}
     <h1>{{ .Title }}</h1>
     <p>{{ .Description }}</p>
   </header>
@@ -12,8 +13,7 @@
 {{- else }}
 <div class="gd-empty pixel-box">
   <h2>No devlogs yet</h2>
-  <p>The first game to look at is the one on this blog. It has eight stages and it's on the home page.</p>
-  <a class="btn is-main" href="{{ "" | relURL }}">Go play it</a>
+  <p>The first one will probably be about the <a href="{{ "play/" | relURL }}">small game I made for this blog</a>.</p>
 </div>
 {{- end }}
 {{- partial "pager.html" $pages }}

@@ -15,7 +15,7 @@
     <li data-path="{{ .RelPermalink }}">
       <a href="{{ .RelPermalink }}">
         <time datetime="{{ .Date.Format "2006-01-02" }}"><b>{{ .Date.Format "2" }}</b> {{ .Date.Format "Jan" }}<small>{{ .Date.Format "2006" }}</small></time>
-        <span class="en-text"><span class="en-title">{{ .Title }}</span>{{ with .Description }}<span class="en-desc">{{ . }}</span>{{ end }}</span>
+        <span class="en-text"><span class="en-title"><span>{{ .Title }}</span></span>{{ with .Description }}<span class="en-desc">{{ . }}</span>{{ end }}</span>
       </a>
     </li>
     {{- end }}

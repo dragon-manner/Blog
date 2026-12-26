@@ -33,6 +33,12 @@ document.addEventListener('click', (e) => {
   if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
 });
 
+// ---------- Programming: the laptop's keys go down when you press yours ----------
+if (document.querySelector('.keys')) {
+  const press = (e) => document.querySelector(`.keys [data-k="${CSS.escape(e.key === ' ' ? 'space' : e.key.toLowerCase())}"]`)?.classList.toggle('is-down', e.type === 'keydown');
+  addEventListener('keydown', press); addEventListener('keyup', press);
+}
+
 // ---------- Posts already read ----------
 const read = new Set(get('cleared', []));
 document.querySelectorAll('[data-path]').forEach((el) => {

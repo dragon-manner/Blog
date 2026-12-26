@@ -2,7 +2,7 @@
    Base: tokens, page shell and the text of a post.
    Each world (html[data-world]) sets its own colours and type in its own file:
      2-pixel.css        home, Game Dev, shop, about, tags, 404
-     3-programming.css  a tiling Linux desktop
+     3-programming.css  a laptop that opens on an editor
      4-books.css        a paper book on a green desk
      5-mylife.css       a dot-grid notebook
      6-game.css         the game itself
@@ -83,6 +83,7 @@ img { height: auto; }
 #menu a { display: block; padding: 0.4rem 0.65rem; font-size: 1rem; font-weight: 500; color: inherit; }
 .nav-tools { display: flex; align-items: center; gap: 0.5rem; }
 button#theme-toggle { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; margin: 0; color: inherit; }
+button#theme-toggle:focus-visible { outline: 3px solid currentColor; outline-offset: 0; }   /* the theme removes the ring */
 .menu-btn { display: none; height: 2.5rem; padding: 0 0.9rem; font-weight: 700; color: inherit; border: 2px solid currentColor; }
 
 .sheet-menu { width: min(20rem, calc(100vw - 2.5rem)); padding: 1rem; font-family: var(--ui-font); color: var(--ink); background: var(--surface); border: 2px solid var(--ink); border-radius: var(--radius); }

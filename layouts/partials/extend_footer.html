@@ -16,7 +16,7 @@
 {{- with resources.Get "js/site.js" | js.Build $opts | fingerprint }}
 <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
 {{- end }}
-{{- if or .IsHome (eq .Kind "404") }}
+{{- if eq .Section "play" }}
 {{- with resources.Get "js/game/run.js" | js.Build $opts | fingerprint }}
 <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
 {{- end }}

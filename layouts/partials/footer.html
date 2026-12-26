@@ -2,7 +2,7 @@
   <span>&copy; {{ now.Year }} {{ site.Params.author }}</span>
   <span class="foot-links">
     {{- range site.Params.socialIcons }}<a href="{{ .url }}"{{ if not (hasPrefix .url "mailto:") }} target="_blank" rel="noopener"{{ end }}>{{ partial "social-name.html" .name }}</a>{{ end -}}
-    <a href="{{ "search/" | relURL }}">Search</a><a href="{{ "index.xml" | relURL }}">RSS</a>
+    <a href="{{ "search/" | relURL }}">Search</a><a href="{{ "play/" | relURL }}">Game</a><a href="{{ "index.xml" | relURL }}">RSS</a>
   </span>
   <span class="foot-made">Made with <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> and <a href="https://github.com/adityatelange/hugo-PaperMod/" target="_blank" rel="noopener">PaperMod</a></span>
 </footer>

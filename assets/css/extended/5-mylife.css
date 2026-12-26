@@ -20,8 +20,13 @@
 .notebook { --rule: clamp(2.2rem, 11vw, 9rem); max-width: 62rem; margin: 1rem auto 0; padding: clamp(1.75rem, 5vw, 3.5rem) clamp(1.1rem, 4vw, 3rem) 4rem calc(var(--rule) + clamp(1rem, 3vw, 2.25rem)); }
 .nb-head { display: grid; grid-template-columns: minmax(0, 1fr) 16rem; gap: 2rem; align-items: center; }
 .nb-head h1 { font-size: clamp(3.2rem, 2.2rem + 4.5vw, 5.75rem); line-height: 1; }
+/* The title gets written in when the page opens */
+@media (prefers-reduced-motion: no-preference) { .nb-head h1 { animation: write 0.8s 0.25s cubic-bezier(0.5, 0.1, 0.5, 1) both; } }
+@keyframes write { from { clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% -10% -20% 0); } }
 .nb-head p { max-width: 26ch; margin-top: 0.5rem; font-family: var(--head-font); font-size: 1.5rem; line-height: 1.35; }
-.polaroid { position: relative; padding: 0.7rem 0.7rem 0; background: #fff; box-shadow: 0 12px 22px -12px rgb(15 30 60 / 0.6), 0 0 0 1px rgb(15 30 60 / 0.08); transform: rotate(3deg); }
+.polaroid { position: relative; padding: 0.7rem 0.7rem 0; background: #fff; box-shadow: 0 12px 22px -12px rgb(15 30 60 / 0.6), 0 0 0 1px rgb(15 30 60 / 0.08); transform: rotate(3deg); transform-origin: 50% -0.4rem; }
+.polaroid:hover { animation: swing 1.4s ease-in-out; }
+@keyframes swing { 20% { transform: rotate(-4deg); } 45% { transform: rotate(7deg); } 70% { transform: rotate(0.5deg); } }
 .polaroid::before { content: ""; position: absolute; top: -0.85rem; left: 50%; width: 6.5rem; height: 1.7rem; margin-left: -3.25rem; background: var(--tape); transform: rotate(-3deg); }
 .polaroid img { width: 100%; }
 .polaroid figcaption { padding: 0.45rem 0 0.55rem; font-family: var(--head-font); font-size: 1.3rem; text-align: center; color: #1f3a78; }
@@ -33,7 +38,10 @@
 .entries time b { font-size: 1.9rem; }
 .entries time small { margin-left: 0.4rem; font-size: 0.95rem; color: var(--muted); }
 .en-title { display: block; font-family: var(--head-font); font-size: 1.85rem; font-weight: 700; line-height: 1.25; color: var(--ink); }
-.entries a:hover .en-title { text-decoration: underline wavy var(--accent-text) 2px; text-underline-offset: 0.2em; }
+.en-title span { background: linear-gradient(var(--accent), var(--accent)) 0 88% / 0 38% no-repeat; transition: background-size 0.4s ease-out; }      /* a highlighter goes over it */
+.entries a:is(:hover, :focus-visible) .en-title span { background-size: 100% 38%; }
+[data-theme="dark"] .en-title span { background-size: 0 3px; background-position: 0 96%; }
+[data-theme="dark"] .entries a:is(:hover, :focus-visible) .en-title span { background-size: 100% 3px; }
 .en-desc { display: block; max-width: 56ch; margin-top: 0.25rem; }
 .nb-empty { margin-top: 3.5rem; font-family: var(--head-font); font-size: 1.6rem; line-height: 1.4; color: var(--muted); }
 @media (min-width: 768px) {
