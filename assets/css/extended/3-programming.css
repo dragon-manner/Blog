@@ -1,0 +1,91 @@
+/* =========================================================
+   Programming: a tiling Linux desktop. Windows sit edge to edge with small gaps,
+   the active one has a gradient border, and the header is the status bar.
+   ========================================================= */
+[data-world="programming"] {
+  --bg: #d9e1e8; --wall: radial-gradient(60rem 40rem at 85% -10%, #c3dcd3, transparent 70%), radial-gradient(50rem 40rem at -5% 100%, #c7d3ea, transparent 70%);
+  --surface: #fbfcfd; --ink: #1a222c; --text: #333f4d; --muted: #505d6d; --line: #cfd8e1;
+  --accent: #1f7f5c; --on-accent: #ffffff; --accent-text: #1a7353; --link: #245fb5; --chip: #e9eef3; --inset: #f3f6f9;
+  --code-bg: #1a212b; --code-ink: #dbe3ec; --border-on: linear-gradient(45deg, #1f7f5c, #3f74cf);
+  --head-font: var(--mono); --ui-font: var(--mono); --head-weight: 700; --radius: 6px; --main-width: 1240px; --measure: 45rem;
+}
+[data-world="programming"][data-theme="dark"] {
+  --bg: #0f131a; --wall: radial-gradient(60rem 40rem at 85% -10%, #17302c, transparent 70%), radial-gradient(50rem 40rem at -5% 100%, #182338, transparent 70%);
+  --surface: #161b24; --ink: #e6ecf3; --text: #c4cdd8; --muted: #8a97a8; --line: #2b3442;
+  --accent: #7cc7a2; --on-accent: #0f1a16; --accent-text: #7cc7a2; --link: #8ab4f0; --chip: #232b37; --inset: #12161e;
+  --code-bg: #0e1218; --code-line: #2b3442; --border-on: linear-gradient(45deg, #7cc7a2, #8ab4f0);
+}
+[data-world="programming"] body { min-height: 100vh; background: var(--wall) no-repeat; }
+
+/* Status bar */
+[data-world="programming"] .header { padding: 0.75rem var(--gap) 0; }
+[data-world="programming"] .nav { height: 3rem; padding: 0 0.6rem 0 1.1rem; font-size: 0.9rem; color: var(--ink); background: var(--surface); border-radius: 10px; max-width: var(--main-width); }
+[data-world="programming"] .logo { font-size: 1rem; }
+[data-world="programming"] #menu a { padding: 0.35rem 0.7rem; font-size: 0.88rem; color: var(--muted); border-radius: 6px; }
+[data-world="programming"] #menu a:hover { color: var(--ink); background: var(--chip); }
+[data-world="programming"] #menu a[aria-current] { color: var(--on-accent); background: var(--accent); }
+[data-world="programming"] .menu-btn { height: 2.1rem; font-size: 0.88rem; border: 0; background: var(--chip); border-radius: 6px; }
+
+/* Windows */
+.win, [data-world="programming"] .post-single { position: relative; background: var(--surface); border: 2px solid var(--line); border-radius: 12px; overflow: clip; }
+.win.is-active, [data-world="programming"] .post-single { border-color: transparent; background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--border-on) border-box; }
+.win-bar { padding: 0.55rem 1.25rem; font-family: var(--mono); font-size: 0.85rem; color: var(--muted); border-bottom: 1px solid var(--line); }
+.win-body { padding: 1.25rem; }
+
+.desk-top { display: grid; grid-template-columns: minmax(0, 1fr) 19rem; grid-template-rows: auto 1fr; gap: 0.75rem; margin-top: 0.75rem; }
+.desk-top .is-active { grid-row: 1 / 3; min-height: calc(100vh - 13rem); }
+.desk-top .is-active .win-body { padding: 1.5rem clamp(1.25rem, 3vw, 2.25rem) 2rem; }
+.cmd { font-family: var(--mono); font-size: 0.95rem; color: var(--muted); }
+.cmd b { color: var(--accent-text); }
+.desk-top h1 { margin: 1rem 0 0.4rem; font-size: clamp(2.1rem, 1.5rem + 2.6vw, 3.4rem); line-height: 1.05; letter-spacing: -0.04em; }
+.pg-desc { margin-bottom: 2.25rem; font-family: var(--mono); font-size: 0.95rem; color: var(--text); }
+.ls { margin: 0.75rem 0 2rem; padding: 0; list-style: none; }
+.ls a { display: grid; grid-template-columns: 11.5rem minmax(0, 1fr); gap: 0.2rem 1.25rem; margin: 0 -0.9rem; padding: 0.9rem; color: inherit; border-radius: 8px; }
+.ls a:hover { background: var(--inset); }
+.ls-meta { grid-row: span 2; display: flex; gap: 1rem; padding-top: 0.2rem; font-family: var(--mono); font-size: 0.88rem; color: var(--muted); }
+.ls-name { font-size: 1.25rem; font-weight: 700; line-height: 1.3; color: var(--link); }
+.ls a:hover .ls-name { text-decoration: underline; text-underline-offset: 0.2em; }
+.ls-desc { grid-column: 2; line-height: 1.5; }
+.ls .is-read .ls-name::after { content: "read"; margin-left: 0.6rem; font-family: var(--mono); font-size: 0.75rem; font-weight: 400; color: var(--accent-text); }
+.ls-none { margin: 0.75rem 0 2rem; font-family: var(--mono); font-size: 0.95rem; }
+.caret { display: inline-block; width: 0.6em; height: 1.15em; vertical-align: -0.2em; background: var(--accent); animation: caret 1.1s steps(1) infinite; }
+@keyframes caret { 50% { opacity: 0; } }
+
+.fetch { display: grid; gap: 0.3rem; margin: 0; font-family: var(--mono); font-size: 0.9rem; }
+.fetch > div { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr); }
+.fetch dt { font-weight: 700; color: var(--accent-text); }
+.fetch dd { margin: 0; color: var(--text); }
+.fetch-dots { display: flex; gap: 0.35rem; margin-top: 1.1rem; }
+.fetch-dots i { width: 1.1rem; height: 1.1rem; background: #e07a7a; border-radius: 3px; }
+.fetch-dots i:nth-child(2) { background: #e2b86b; } .fetch-dots i:nth-child(3) { background: #7cc7a2; } .fetch-dots i:nth-child(4) { background: #6bbcc9; } .fetch-dots i:nth-child(5) { background: #8ab4f0; } .fetch-dots i:nth-child(6) { background: #b79be0; }
+.win-tags ul { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
+.win-tags a { display: block; padding: 0.15rem 0.55rem; font-family: var(--mono); font-size: 0.85rem; color: var(--text); background: var(--chip); border-radius: 5px; }
+.win-tags a:hover { color: var(--on-accent); background: var(--accent); }
+
+/* A post is a file open in an editor: titles in mono with their markdown marks, text in a readable sans */
+[data-world="programming"] .post-single { --pad: clamp(1.1rem, 4.5vw, 3.25rem); margin-top: 0.75rem; max-width: calc(var(--measure) + 2 * var(--pad)); }
+[data-world="programming"] .post-title { font-size: clamp(1.7rem, 1.2rem + 2.2vw, 2.6rem); line-height: 1.18; letter-spacing: -0.045em; }
+[data-world="programming"] .post-kicker::before { content: "~/"; }
+[data-world="programming"] .post-content :is(h2, h3) { letter-spacing: -0.035em; }
+[data-world="programming"] .post-content h2 { font-size: 1.42em; }
+[data-world="programming"] .post-content h3 { font-size: 1.15em; }
+[data-world="programming"] .post-content h2 .h-kicker { letter-spacing: 0; }
+[data-world="programming"] .h-kicker::before { content: "## "; opacity: 0.6; }
+[data-world="programming"] .post-content ul { list-style: none; }
+[data-world="programming"] .post-content ul > li { position: relative; }
+[data-world="programming"] .post-content ul:not(.split-legend) > li::before { content: "-"; position: absolute; left: -1.1em; font-family: var(--mono); font-weight: 700; color: var(--accent-text); }
+[data-world="programming"] .callout-label::before { content: "> "; }
+[data-world="programming"] .author-pic img { border-radius: 8px; }
+[data-world="programming"] .read-progress { background: var(--border-on); }
+
+@media (max-width: 900px) {
+  .desk-top { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .desk-top .is-active { grid-row: auto; min-height: 0; }
+}
+@media (max-width: 767px) {
+  [data-world="programming"] .main { padding-inline: 0.6rem; }
+  [data-world="programming"] .header { padding: 0.6rem 0.6rem 0; }
+  .ls a { grid-template-columns: minmax(0, 1fr); }
+  .ls-meta { grid-row: auto; }
+  .ls-desc { grid-column: auto; }
+}

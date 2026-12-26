@@ -1,0 +1,14 @@
+{{- define "main" }}
+<article class="about">
+  <figure class="about-photo pixel-box">{{ partial "photo.html" (dict "sizes" "(max-width: 767px) 92vw, 24rem") }}</figure>
+  <div class="about-text">
+    <h1>{{ .Title }}</h1>
+    <div class="post-content">{{ .Content }}</div>
+    <ul class="btn-row">
+      {{- range site.Params.socialIcons }}
+      <li><a class="btn" href="{{ .url }}"{{ if not (hasPrefix .url "mailto:") }} target="_blank" rel="noopener"{{ end }}>{{ partial "social-name.html" .name }}</a></li>
+      {{- end }}
+    </ul>
+  </div>
+</article>
+{{- end }}

@@ -1,0 +1,1 @@
+{{- $n := len .RegularPages -}}{{- if $n }}{{ $n }} {{ cond (eq $n 1) "post" "posts" }}{{ else }}No posts yet{{ end -}}

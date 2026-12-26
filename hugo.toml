@@ -1,5 +1,4 @@
 baseURL = "/"
-languageCode = "en-us"
 title = "Noitas"
 theme = "PaperMod"
 enableRobotsTXT = true
@@ -38,7 +37,6 @@ ignoreFiles = ['/charts/[^/]+\.html$']
   defaultTheme      = "auto"    # auto | dark | light
   siteDescription   = "Programming, game dev notes, things going on in my life, and books."
   showReadingTime   = true
-  showShareButtons  = true      # you are using custom share partial
   showSearch        = true
 
   # Main sections that appear on home (recommended)
@@ -47,8 +45,7 @@ ignoreFiles = ['/charts/[^/]+\.html$']
   # Nice UX bits
   ShowBreadCrumbs   = false   # section shows in the post meta instead
   ShowCodeCopyButtons = false  # code blocks get their own always-visible Copy button (render-codeblock.html)
-  ShowPostNavLinks    = true   # "next/previous level" buttons under posts
-  disableThemeToggle  = false   # keep the theme switcher
+  ShowPostNavLinks    = true   # newer / older links under posts
   comments           = false    # set true if you later add Disqus/Utterances/etc.
 
   author = "Burhanuddin"
@@ -60,7 +57,7 @@ ignoreFiles = ['/charts/[^/]+\.html$']
     favicon32x32     = "sprites/coin.svg"
     apple_touch_icon = "sprites/coin.svg"
     safari_pinned_tab = "sprites/coin.svg"
-    theme_color      = "#1d2b53"
+    theme_color      = "#15132b"
 
   [params.label]
     text = "Noitas"
@@ -72,12 +69,12 @@ ignoreFiles = ['/charts/[^/]+\.html$']
   enabled      = true
   title        = "Hi, I'm Burhanuddin"
   playerName   = "Burhanuddin"
-  playerClass  = "Dev / Gamer / Reader"
   subtitle     = "I write about programming, game dev, and things going on in my life. Welcome to my blog."
+  # The whole photo, never cropped. images/me-640.webp and me-1200.webp are the same picture for browsers that take WebP.
   imageUrl     = "/images/profile.jpg"
-  imageTitle   = "Burhanuddin in front of a bookshelf"
-  imageWidth   = 720
-  imageHeight  = 900
+  imageTitle   = "Burhanuddin in glasses and earphones, holding up a copy of Mein Kampf in front of two full bookshelves"
+  imageWidth   = 900
+  imageHeight  = 1200
 
 # Only these 3 social icons appear globally (profile/footer)
 [[params.socialIcons]]

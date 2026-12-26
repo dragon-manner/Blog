@@ -1,54 +1,28 @@
-{{- /* Reading bar, toast (shop and menu feedback only), pause menu, and the scripts that run the game layer */ -}}
+{{- /* Reading bar, the menu sheet for small screens, and scripts */ -}}
 {{- if .IsPage }}
 <div class="read-progress" aria-hidden="true"></div>
 {{- end }}
-<div class="toast" role="status" aria-live="polite" hidden></div>
-
-<dialog class="pause-menu" aria-labelledby="pause-title">
-  <div class="pm-screen" data-screen="main">
-    <h2 id="pause-title" class="pm-title">Paused</h2>
-    <ul class="pm-list">
-      <li><button type="button" data-act="resume">Resume</button></li>
-      <li><a href="{{ "" | relURL }}">Home</a></li>
-      {{- with site.GetPage "/shop" }}<li><a href="{{ .RelPermalink }}">Item shop</a></li>{{ end }}
-      <li><button type="button" data-act="screen" data-to="worlds">Select world</button></li>
-      <li><button type="button" data-act="screen" data-to="trophies">Trophies <span class="pm-val pm-trophies">0/0</span></button></li>
-      <li><button type="button" data-act="sound">Sound effects <span class="pm-val pm-sound">On</span></button></li>
-      <li><button type="button" data-act="music">Music <span class="pm-val pm-music">On</span></button></li>
-      <li><button type="button" data-act="crt">CRT filter <span class="pm-val pm-crt">Off</span></button></li>
-      <li><button type="button" data-act="theme">Time of day <span class="pm-val pm-theme">Night</span></button></li>
-      <li><button type="button" data-act="weather">Weather <span class="pm-val pm-weather">Live</span></button></li>
-    </ul>
-    <p class="pm-hint pm-hint-keys">↑ ↓ move · Enter select · Esc resume<br>In the runner: Space jump · ↓ fast fall · P pause</p>
-  </div>
-
-  <div class="pm-screen" data-screen="worlds" hidden>
-    <h2 class="pm-title">Select world</h2>
-    <ul class="pm-list">
-      {{- range $i, $s := site.Params.mainSections }}
-      {{- with site.GetPage (printf "/%s" $s) }}
-      <li><a href="{{ .RelPermalink }}" data-world="{{ $s }}"><img src="{{ printf "sprites/%s.svg" $s | absURL }}" alt="" width="16" height="16"> {{ .Title }}</a></li>
-      {{- end }}
-      {{- end }}
-      {{- with site.GetPage "/about" }}<li><a href="{{ .RelPermalink }}">About the player</a></li>{{ end }}
-      <li><button type="button" data-act="screen" data-to="main">◀ Back</button></li>
-    </ul>
-  </div>
-
-  <div class="pm-screen" data-screen="trophies" hidden>
-    <h2 class="pm-title">Trophies</h2>
-    <ul class="trophy-list"></ul>
-    <ul class="pm-list">
-      <li><button type="button" data-act="screen" data-to="main">◀ Back</button></li>
-    </ul>
-  </div>
+<dialog class="sheet-menu" aria-label="Menu">
+  <ul>
+    <li><a href="{{ "" | relURL }}">Home</a></li>
+    {{- range site.Menus.main }}
+    <li><a href="{{ .URL | relLangURL }}"{{ if eq (trim .URL "/") $.Section }} aria-current="page"{{ end }}>{{ .Name }}</a></li>
+    {{- end }}
+    <li><a href="{{ "search/" | relURL }}">Search</a></li>
+  </ul>
+  <form method="dialog"><button type="submit">Close</button></form>
 </dialog>
-
-{{- with resources.Get "js/game.js" | js.Build (dict "minify" true) | fingerprint }}
-<script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" data-sprites="{{ "sprites/" | absURL }}" defer></script>
+{{- $opts := dict "minify" true "target" "es2020" }}
+{{- with resources.Get "js/site.js" | js.Build $opts | fingerprint }}
+<script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
 {{- end }}
 {{- if or .IsHome (eq .Kind "404") }}
-{{- with resources.Get "js/scene.js" | js.Build (dict "minify" true) | fingerprint }}
+{{- with resources.Get "js/game/run.js" | js.Build $opts | fingerprint }}
+<script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
+{{- end }}
+{{- end }}
+{{- if eq .Section "shop" }}
+{{- with resources.Get "js/shop.js" | js.Build $opts | fingerprint }}
 <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
 {{- end }}
 {{- end }}

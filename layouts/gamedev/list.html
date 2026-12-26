@@ -1,0 +1,20 @@
+{{- /* Game Dev keeps the pixel look: a scene from the game, then posts as cartridges */ -}}
+{{- define "main" }}
+<div class="gd" style="view-transition-name: world-gamedev">
+  <header class="gd-scene">
+    <h1>{{ .Title }}</h1>
+    <p>{{ .Description }}</p>
+  </header>
+</div>
+{{- $pages := .Paginate .RegularPages }}
+{{- with $pages.Pages }}
+<ol class="cards">{{ range . }}{{ partial "entry-row.html" (dict "page" .) }}{{ end }}</ol>
+{{- else }}
+<div class="gd-empty pixel-box">
+  <h2>No devlogs yet</h2>
+  <p>The first game to look at is the one on this blog. It has eight stages and it's on the home page.</p>
+  <a class="btn is-main" href="{{ "" | relURL }}">Go play it</a>
+</div>
+{{- end }}
+{{- partial "pager.html" $pages }}
+{{- end }}

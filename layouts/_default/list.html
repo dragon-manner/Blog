@@ -1,49 +1,18 @@
+{{- /* Home, tag pages and any section without its own template */ -}}
 {{- define "main" }}
-
-{{- if (and site.Params.profileMode.enabled .IsHome) }}
+{{- if .IsHome }}
 {{- partial "index_profile.html" . }}
 {{- else }}
-
-{{- $worldNo := 0 }}
-{{- range $i, $s := site.Params.mainSections }}{{ if and (eq $.Kind "section") (eq $s $.Section) }}{{ $worldNo = add $i 1 }}{{ end }}{{ end }}
-
-<header class="page-header world-banner pixel-box" {{ if $worldNo }}data-world="{{ .Section }}"{{ end }}>
-  {{- if $worldNo }}
-  <p class="world-no">World {{ $worldNo }}</p>
-  {{- else if eq .Kind "term" }}
-  <p class="world-no">{{ .Parent.Title }}</p>
-  {{- end }}
+<header class="px-banner pixel-box">
+  {{- if eq .Kind "term" }}<p class="px-kicker">{{ .Parent.Title }}</p>{{ end }}
   <h1>{{ .Title }}</h1>
-  {{- with .Description }}
-  <p class="page-description">{{ . | markdownify }}</p>
-  {{- end }}
+  {{- with .Description }}<p>{{ . | markdownify }}</p>{{ end }}
 </header>
-
-{{- if .Content }}
-<div class="post-content">{{ .Content }}</div>
+{{- with .Content }}<div class="post-content">{{ . }}</div>{{ end }}
+{{- $pages := .Paginate .RegularPages }}
+{{- with $pages.Pages }}
+<ol class="cards">{{ range . }}{{ partial "entry-row.html" (dict "page" .) }}{{ end }}</ol>
 {{- end }}
-
-{{- $paginator := .Paginate .RegularPages }}
-{{- with $paginator.Pages }}
-<ol class="slots">
-  {{- range $i, $page := . }}
-  {{- partial "entry-row.html" (dict "page" $page "i" $i "section" (eq $.Kind "term")) }}
-  {{- end }}
-</ol>
-{{- else }}
-<div class="empty-world pixel-box">
-  <p class="empty-world-title">No posts here yet</p>
-  <p>Nothing written in this one so far. Head back to the <a href="{{ "" | relURL }}">home page</a> to pick another world.</p>
-</div>
-{{- end }}
-
-{{- if gt $paginator.TotalPages 1 }}
-<nav class="pagination" aria-label="Pagination">
-  {{- with $paginator.Prev }}<a class="btn prev" href="{{ .URL | absURL }}">◀ Newer</a>{{ end }}
-  <span>Page {{ $paginator.PageNumber }} of {{ $paginator.TotalPages }}</span>
-  {{- with $paginator.Next }}<a class="btn next" href="{{ .URL | absURL }}">Older ▶</a>{{ end }}
-</nav>
-{{- end }}
-
+{{- partial "pager.html" $pages }}
 {{- end }}
 {{- end }}

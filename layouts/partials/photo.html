@@ -1,0 +1,3 @@
+{{- /* The full, uncropped photo. Context: dict "sizes" (CSS sizes), optional "lazy" */ -}}
+{{- $p := site.Params.profileMode -}}
+<img src="{{ $p.imageUrl | relURL }}" srcset="{{ "images/me-640.webp" | relURL }} 640w, {{ "images/me-1200.webp" | relURL }} 1200w" sizes="{{ .sizes }}" width="{{ $p.imageWidth }}" height="{{ $p.imageHeight }}" alt="{{ $p.imageTitle }}"{{ if .lazy }} loading="lazy"{{ end }} decoding="async">

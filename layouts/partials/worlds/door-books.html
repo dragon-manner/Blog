@@ -1,0 +1,8 @@
+<a class="door door-books" href="{{ .RelPermalink }}" style="view-transition-name: world-books">
+  <span class="db-pages" aria-hidden="true"></span>
+  <span class="db-cover">
+    <span class="door-name">{{ .Title }}</span>
+    <span class="db-rule" aria-hidden="true"></span>
+    <span class="door-note">{{ .Description }} <b>{{ partial "worlds/count.html" . }}</b></span>
+  </span>
+</a>

@@ -1,0 +1,41 @@
+{{- /* Books: a real book on a green desk. The cover swings open onto a title page and a table of contents;
+       under it, the shelf from content/books/_index.md. */ -}}
+{{- define "main" }}
+{{- $pages := .Paginate .RegularPages.ByDate.Reverse }}
+<div class="volume" style="view-transition-name: world-books">
+  <section class="leaf leaf-title" aria-labelledby="bk-title">
+    <div class="title-page">
+      <h1 id="bk-title">{{ .Title }}</h1>
+      <span class="fleuron" aria-hidden="true">❦</span>
+      <p>{{ .Description }}</p>
+      <p class="imprint">{{ site.Params.author }}<br>{{ now.Year }}</p>
+    </div>
+  </section>
+  <section class="leaf leaf-contents" aria-labelledby="bk-contents">
+    <h2 id="bk-contents">Contents</h2>
+    {{- with $pages.Pages }}
+    <ol class="contents">
+      {{- range . }}
+      <li data-path="{{ .RelPermalink }}"><a href="{{ .RelPermalink }}"><span class="ct-title">{{ .Title }}</span><span class="ct-dots" aria-hidden="true"></span><span class="ct-page">{{ .ReadingTime }} min</span></a>
+        {{- with .Description }}<p>{{ . }}</p>{{ end }}</li>
+      {{- end }}
+    </ol>
+    {{- else }}
+    <p class="blank-page">The pages are still blank. The first notes on a book will show up here.</p>
+    {{- end }}
+    {{- partial "pager.html" $pages }}
+  </section>
+  <div class="cover" aria-hidden="true"><span class="cover-front"><b>{{ .Title }}</b></span><span class="cover-back"></span></div>
+</div>
+
+{{- with .Params.shelf }}
+<section class="shelf" aria-labelledby="shelf-title">
+  <h2 id="shelf-title">{{ $.Params.shelfTitle }}</h2>
+  <ul class="spines" tabindex="0" aria-labelledby="shelf-title">
+    {{- range . }}
+    <li style="--c: {{ .color }}; --t: {{ .ink | default "#f6eedd" }}; --h: {{ .height | default 13 }}rem; --w: {{ .width | default 2.6 }}rem"><span><b>{{ .title }}</b>{{ with .author }}<i>{{ . }}</i>{{ end }}</span></li>
+    {{- end }}
+  </ul>
+</section>
+{{- end }}
+{{- end }}

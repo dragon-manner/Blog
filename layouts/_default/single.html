@@ -1,104 +1,56 @@
-{{- /* A post, set for reading as one piece in a single column: pixel cover art, plain title, byline,
-       an optional "At a glance" box (front matter [[facts]]), the text, and an author card at the end.
-       No contents box or sidebar, no animations.
-       Coin-locked posts are opt-in: only a post with `price = N` in its front matter stays behind
-       a lock until the reader spends N coins earned around the site. Every other post is free. */ -}}
+{{- /* A post. The text is laid out the same way in every world; only the thing it's printed on changes:
+       a terminal window (Programming), a book page (Books), a notebook (My Life), a pixel panel (Game Dev).
+       Every post is free to read. Finishing one quietly earns a few coins for the game (site.js). */ -}}
 {{- define "main" }}
-{{- $price := int (.Params.price | default 0) }}
 {{- $p := site.Params.profileMode }}
-{{- $author := $p.playerName | default site.Params.author }}
-{{- $art := cond (isset .Params "art") (printf "sprites/art-%s.svg" .Params.art) (printf "sprites/%s.svg" .Section) }}
-
-<article class="post-single{{ if $price }} is-secret{{ end }}" data-world="{{ .Section }}">
-  <header class="post-header">
-    <div class="post-cover{{ if isset .Params "art" }} has-art{{ end }}" data-world="{{ .Section }}" aria-hidden="true">
-      <img src="{{ $art | absURL }}" alt="" loading="eager">
-    </div>
-    {{- with site.GetPage .Section }}
-    <a class="post-kicker world-tag" data-world="{{ $.Section }}" href="{{ .RelPermalink }}">{{ .Title }}</a>
-    {{- end }}
-    <h1 class="post-title entry-hint-parent">
-      {{ .Title }}
-      {{- if .Draft }}<span class="entry-hint" title="Draft">Draft</span>{{ end }}
-    </h1>
-    {{- if .Description }}
-    <p class="post-description">{{ .Description }}</p>
-    {{- end }}
-    {{- if not (.Param "hideMeta") }}
-    <div class="post-meta">
-      {{- with $p.imageUrl }}<img class="byline-pic" src="{{ . | absURL }}" alt="" width="36" height="36">{{ end }}
-      <span class="byline">By <b>{{ $author }}</b></span><span class="meta-sep" aria-hidden="true">·</span>
-      {{- partial "post_meta.html" . -}}
-      {{- if $price }}<span class="secret-chip"><img src="{{ "sprites/lock.svg" | absURL }}" alt="" width="12" height="12"> Locked post</span>{{ end }}
-    </div>
-    {{- end }}
-    {{- /* Reading tools bought in the shop (game.js fills this; stays hidden if you own none) */}}
-    <div class="read-tools" role="toolbar" aria-label="Reading tools" hidden></div>
-  </header>
-
-  {{- with .Params.facts }}
-  <section class="glance" aria-labelledby="glance-title">
-    <h2 id="glance-title" class="glance-title">At a glance</h2>
-    <dl class="glance-list">
-      {{- range . }}
-      <div><dt>{{ .label }}</dt><dd>{{ .value | markdownify }}</dd></div>
-      {{- end }}
-    </dl>
-  </section>
+{{- $section := site.GetPage (printf "/%s" .Section) }}
+<article class="post-single">
+  {{- if eq .Section "programming" }}
+  <p class="win-bar"><span>{{ .Slug | default .File.ContentBaseName }}.md</span></p>
+  {{- else if eq .Section "books" }}
+  <p class="running-head" aria-hidden="true"><span>{{ site.Title }}</span><span>{{ .Title }}</span></p>
   {{- end }}
+  <div class="post-inner">
+    <header class="post-header">
+      {{- if and (eq .Section "gamedev") (isset .Params "art") }}
+      <img class="post-cover" src="{{ printf "sprites/art-%s.svg" .Params.art | relURL }}" alt="">
+      {{- end }}
+      {{- with $section }}<a class="post-kicker" href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}
+      <h1 class="post-title">{{ .Title }}{{ if .Draft }} <small>Draft</small>{{ end }}</h1>
+      {{- with .Description }}<p class="post-description">{{ . }}</p>{{ end }}
+      {{- if not (.Param "hideMeta") }}
+      <p class="post-meta">{{ partial "post_meta.html" . }}</p>
+      {{- end }}
+      <div class="read-tools" role="toolbar" aria-label="Reading tools" hidden></div>
+    </header>
 
-  <div class="post-body">
-    {{- if $price }}
-    <section class="vault pixel-box" data-path="{{ .RelPermalink }}" data-price="{{ $price }}" data-payload="{{ partial "anchored_headings.html" .Content | base64Encode }}" aria-labelledby="vault-title">
-      <img class="vault-lock" src="{{ "sprites/lock.svg" | absURL }}" alt="" width="40" height="40">
-      <h2 id="vault-title" class="vault-title">Locked post</h2>
-      <p class="vault-text">This one costs <b>{{ $price }} coins</b>. Unlock it once and it stays open in this browser.</p>
-      <button class="btn btn-primary vault-buy" type="button">
-        <img src="{{ "sprites/coin.svg" | absURL }}" alt="" width="16" height="16"> Unlock for {{ $price }}
-      </button>
-      <p class="vault-need" aria-live="polite">Turn on JavaScript to use coins.</p>
-      <p class="vault-earn">Earn coins by playing the runner on the <a href="{{ "" | relURL }}">home page</a>, reading posts to the end, and coming back each day.</p>
+    {{- with .Params.facts }}
+    <section class="glance" aria-labelledby="glance-title">
+      <h2 id="glance-title">At a glance</h2>
+      <dl>{{ range . }}<div><dt>{{ .label }}</dt><dd>{{ .value | markdownify }}</dd></div>{{ end }}</dl>
     </section>
-    <div class="post-content" hidden></div>
-    {{- else }}
-    {{- if .Content }}
+    {{- end }}
+
+    {{- with .Content }}
     <div class="post-content">
-      {{- partial "anchored_headings.html" .Content -}}
+      {{- partial "anchored_headings.html" . -}}
     </div>
     {{- end }}
-    {{- end }}
-  </div>
 
-  <footer class="post-footer">
-    <section class="author-card" aria-label="About the author">
-      {{- with $p.imageUrl }}<img class="author-pic" src="{{ . | absURL }}" alt="" width="88" height="110" loading="lazy">{{ end }}
-      <div class="author-info">
-        <p class="author-kicker">Written by</p>
-        <p class="author-name">{{ $author }}</p>
-        {{- with $p.subtitle }}<p class="author-bio">{{ . }}</p>{{ end }}
-        <ul class="author-links">
-          {{- $labels := dict "github" "GitHub" "linkedin" "LinkedIn" "email" "Email" "x" "X" "twitter" "Twitter" }}
-          {{- range site.Params.socialIcons }}
-          <li><a href="{{ .url }}" {{ if not (hasPrefix .url "mailto:") }}target="_blank" rel="noopener"{{ end }}>{{ index $labels .name | default (humanize .name) }}</a></li>
-          {{- end }}
-        </ul>
-      </div>
-    </section>
-    {{- $tags := .Language.Params.Taxonomies.tag | default "tags" }}
-    {{- with ($.GetTerms $tags) }}
-    <ul class="post-tags">
-      {{- range . }}
-      <li><a href="{{ .Permalink }}">{{ .LinkTitle }}</a></li>
+    <footer class="post-footer">
+      {{- with .GetTerms "tags" }}
+      <ul class="post-tags">{{ range . }}<li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>{{ end }}</ul>
       {{- end }}
-    </ul>
-    {{- end }}
-    {{- if (.Param "ShowPostNavLinks") }}
-    {{- partial "post_nav_links.html" . }}
-    {{- end }}
-    {{- if (and site.Params.ShowShareButtons (ne .Params.disableShare true)) }}
-    {{- partial "share_icons.html" . -}}
-    {{- end }}
-  </footer>
+      <section class="author-card" aria-label="About the author">
+        <div class="author-pic">{{ partial "photo.html" (dict "sizes" "9rem" "lazy" true) }}</div>
+        <div>
+          <p class="author-name">{{ site.Params.author }}</p>
+          <p class="author-bio">{{ $p.subtitle }}</p>
+          <p class="author-links">{{ range site.Params.socialIcons }}<a href="{{ .url }}"{{ if not (hasPrefix .url "mailto:") }} target="_blank" rel="noopener"{{ end }}>{{ partial "social-name.html" .name }}</a>{{ end }}</p>
+        </div>
+      </section>
+      {{- if (.Param "ShowPostNavLinks") }}{{ partial "post_nav_links.html" . }}{{ end }}
+    </footer>
+  </div>
 </article>
-
 {{- end }}

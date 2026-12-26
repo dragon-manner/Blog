@@ -1,0 +1,10 @@
+<a class="door door-programming" href="{{ .RelPermalink }}" style="view-transition-name: world-programming">
+  <span class="dp-bar" aria-hidden="true"><b>~/programming</b></span>
+  <span class="dp-body" aria-hidden="true">
+    <span><em>$</em> ls -t</span>
+    {{- range first 2 .RegularPages.ByDate.Reverse }}<span class="dp-file">{{ .Slug | default .File.ContentBaseName }}.md</span>{{ end }}
+    <span><em>$</em> <u></u></span>
+  </span>
+  <span class="door-name">{{ .Title }}</span>
+  <span class="door-note">{{ .Description }} <b>{{ partial "worlds/count.html" . }}</b></span>
+</a>

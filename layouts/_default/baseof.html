@@ -1,0 +1,17 @@
+{{- /* Page shell. data-world picks the look of the whole page: each section of the blog has its own
+       (assets/css/extended/), everything else uses the pixel look of the home page. */ -}}
+{{- $world := cond (in site.Params.mainSections .Section) .Section "home" -}}
+<!DOCTYPE html>
+<html lang="{{ site.Language.Lang }}" data-theme="{{ site.Params.defaultTheme | default "auto" }}" data-world="{{ $world }}">
+<head>
+  {{- partial "head.html" . }}
+</head>
+<body id="top"{{ if ne .Kind "page" }} class="list"{{ end }}>
+  <a class="skip-link" href="#main">Skip to content</a>
+  {{ partial "header.html" . -}}
+  <main class="main" id="main">
+    {{- block "main" . }}{{ end }}
+  </main>
+  {{ partial "footer.html" . -}}
+</body>
+</html>

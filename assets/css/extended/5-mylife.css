@@ -1,0 +1,68 @@
+/* =========================================================
+   My Life: a dot-grid notebook, written in blue pen, with things taped in.
+   ========================================================= */
+[data-world="mylife"] {
+  --bg: #bcd6e6; --surface: #ffffff; --dots: #cfdce8; --ink: #1f3a78; --text: #2b3550; --muted: #5b688a; --line: #c4d3e2;
+  --accent: #ffd05c; --on-accent: #2b3550; --accent-text: #c23f34; --link: #1f4fae; --chip: #edf3f9; --inset: #f6fafd; --tape: rgb(255 208 92 / 0.85); --margin: #f0a59a;
+  --code-bg: #20283d; --foot: #33506a;
+  --head-font: 'Kalam', 'Segoe Print', cursive; --ui-font: var(--sans); --head-weight: 700; --radius: 3px;
+}
+[data-world="mylife"][data-theme="dark"] {
+  --bg: #131a2b; --surface: #1f2840; --dots: #35425f; --ink: #bcd0ff; --text: #d5dcee; --muted: #9aa6c6; --line: #3a4767;
+  --accent: #e8b84a; --on-accent: #1d2438; --accent-text: #ff9a86; --link: #9cc0ff; --chip: #2c3754; --inset: #1a2237; --tape: rgb(214 170 70 / 0.8); --margin: #8a4a4e; --foot: #9aa6c6;
+}
+[data-world="mylife"] .header { color: var(--ink); }
+[data-world="mylife"] .logo { font-family: var(--head-font); font-size: 1.8rem; }
+[data-world="mylife"] #menu a:is(:hover, [aria-current]) { background: linear-gradient(transparent 62%, var(--accent) 62% 92%, transparent 92%); }
+[data-world="mylife"][data-theme="dark"] #menu a:is(:hover, [aria-current]) { background: linear-gradient(transparent 86%, var(--accent) 86% 95%, transparent 95%); }
+
+.notebook, [data-world="mylife"] .post-single { position: relative; background: linear-gradient(90deg, transparent calc(var(--rule) - 1.5px), var(--margin) calc(var(--rule) - 1.5px) var(--rule), transparent var(--rule)), radial-gradient(circle at 1px 1px, var(--dots) 1.2px, transparent 1.6px) 0 0 / 1.25rem 1.25rem, var(--surface); border-radius: 4px 14px 14px 4px; box-shadow: 0 24px 40px -26px rgb(20 40 80 / 0.6), 4px 4px 0 -1px var(--surface), 5px 5px 0 -1px var(--line); }
+.notebook { --rule: clamp(2.2rem, 11vw, 9rem); max-width: 62rem; margin: 1rem auto 0; padding: clamp(1.75rem, 5vw, 3.5rem) clamp(1.1rem, 4vw, 3rem) 4rem calc(var(--rule) + clamp(1rem, 3vw, 2.25rem)); }
+.nb-head { display: grid; grid-template-columns: minmax(0, 1fr) 16rem; gap: 2rem; align-items: center; }
+.nb-head h1 { font-size: clamp(3.2rem, 2.2rem + 4.5vw, 5.75rem); line-height: 1; }
+.nb-head p { max-width: 26ch; margin-top: 0.5rem; font-family: var(--head-font); font-size: 1.5rem; line-height: 1.35; }
+.polaroid { position: relative; padding: 0.7rem 0.7rem 0; background: #fff; box-shadow: 0 12px 22px -12px rgb(15 30 60 / 0.6), 0 0 0 1px rgb(15 30 60 / 0.08); transform: rotate(3deg); }
+.polaroid::before { content: ""; position: absolute; top: -0.85rem; left: 50%; width: 6.5rem; height: 1.7rem; margin-left: -3.25rem; background: var(--tape); transform: rotate(-3deg); }
+.polaroid img { width: 100%; }
+.polaroid figcaption { padding: 0.45rem 0 0.55rem; font-family: var(--head-font); font-size: 1.3rem; text-align: center; color: #1f3a78; }
+
+.entries { margin: 3.5rem 0 0; padding: 0; list-style: none; }
+.entries li + li { margin-top: 2.25rem; }
+.entries a { position: relative; display: block; color: inherit; }
+.entries time { display: block; font-family: var(--head-font); font-size: 1.15rem; line-height: 1.2; color: var(--accent-text); }
+.entries time b { font-size: 1.9rem; }
+.entries time small { margin-left: 0.4rem; font-size: 0.95rem; color: var(--muted); }
+.en-title { display: block; font-family: var(--head-font); font-size: 1.85rem; font-weight: 700; line-height: 1.25; color: var(--ink); }
+.entries a:hover .en-title { text-decoration: underline wavy var(--accent-text) 2px; text-underline-offset: 0.2em; }
+.en-desc { display: block; max-width: 56ch; margin-top: 0.25rem; }
+.nb-empty { margin-top: 3.5rem; font-family: var(--head-font); font-size: 1.6rem; line-height: 1.4; color: var(--muted); }
+@media (min-width: 768px) {
+  .entries time { position: absolute; right: calc(100% + clamp(1rem, 3vw, 2.25rem) + 1rem); width: 6rem; text-align: right; }
+  .entries time small { display: block; margin: 0; }
+}
+
+/* A post is an entry in the same notebook */
+[data-world="mylife"] .post-single { --pad: clamp(1.25rem, 5vw, 3.75rem); --rule: 0.9rem; margin-top: 1rem; }
+[data-world="mylife"] .post-title { font-size: clamp(2.2rem, 1.5rem + 3vw, 3.5rem); line-height: 1.12; letter-spacing: 0; }
+[data-world="mylife"] .post-header .post-description { font-family: var(--head-font); font-size: 1.4rem; line-height: 1.4; color: var(--muted); }
+[data-world="mylife"] .post-header .post-meta time { font-family: var(--head-font); font-size: 1.25rem; line-height: 1.2; color: var(--accent-text); }
+[data-world="mylife"] .post-content h2 { font-size: 1.85em; }
+[data-world="mylife"] .post-content h3 { font-size: 1.45em; }
+[data-world="mylife"] .post-content h2 .h-text { background: linear-gradient(transparent 68%, color-mix(in srgb, var(--accent) 65%, transparent) 68% 94%, transparent 94%); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+[data-world="mylife"] .post-content > h2:not(:has(.h-text)) { width: fit-content; background: linear-gradient(transparent 68%, color-mix(in srgb, var(--accent) 65%, transparent) 68% 94%, transparent 94%); }
+[data-world="mylife"] .post-content blockquote { border: 0; padding: 0 0 0 1rem; font-family: var(--head-font); font-size: 1.3em; line-height: 1.45; }
+[data-world="mylife"] .post-content img { width: auto; margin-inline: auto; padding: 0.7rem 0.7rem 2.4rem; background: #fff; border-radius: 0; box-shadow: 0 12px 22px -12px rgb(15 30 60 / 0.6), 0 0 0 1px rgb(15 30 60 / 0.1); transform: rotate(-1.2deg); }
+[data-world="mylife"] .post-content hr { height: 8px; background: radial-gradient(circle, var(--accent-text) 2.5px, transparent 3px) 0 0 / 22px 8px repeat-x; width: 110px; margin-inline: auto; }
+[data-world="mylife"] :is(.glance, .callout, .flow, .split) { background: var(--surface); }
+[data-world="mylife"] .callout { position: relative; background: color-mix(in srgb, var(--accent) 24%, var(--surface)); border: 0; }
+[data-world="mylife"][data-theme="dark"] .callout { background: color-mix(in srgb, var(--accent) 13%, var(--surface)); }
+[data-world="mylife"] .author-pic { padding: 0.4rem 0.4rem 1.3rem; background: #fff; box-shadow: 0 8px 16px -8px rgb(15 30 60 / 0.6); transform: rotate(-2deg); }
+
+@media (max-width: 767px) {
+  [data-world="mylife"] .main { padding-inline: 0.6rem; }
+  .notebook { --rule: 1.6rem; }
+  .nb-head { grid-template-columns: minmax(0, 1fr); }
+  .nb-head h1 { font-size: 3.4rem; }
+  .polaroid { width: 13rem; margin: 0.75rem auto 0; }
+  [data-world="mylife"] .post-single { --rule: 0px; }
+}

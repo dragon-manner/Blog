@@ -1,7 +1,7 @@
-// The runner's world reacts to the visitor's real surroundings:
+// What the sky is doing where the reader is, so it can rain in the game when it rains outside.
+// Looks only: weather never changes how a stage plays.
 // - weather: live conditions from Open-Meteo (free, no key) for an approximate location
-// - season: from the date and hemisphere, with wet/dry seasons in the tropics
-// - holidays: Christmas, New Year, Halloween and Diwali get their own decorations
+// - holidays: fireworks for New Year and Diwali, snow around Christmas
 //
 // Location, most precise first: a cached result, the site's /api/geo function (the host,
 // Vercel or Cloudflare, reads a city-level location from the visitor's IP and hands it back
@@ -93,32 +93,6 @@ export async function liveWeather() {
   }
 }
 
-// Latitude without a network call: cached location, else the timezone guess
-export function roughLatitude() {
-  const cached = read('where');
-  if (cached) return cached.lat;
-  return fromTimezone()?.lat ?? 30;
-}
-
-// Seasons. Temperate: the usual four. Tropics (|lat| < 24): winter, summer, monsoon, autumn,
-// which is how most of South and Southeast Asia actually experiences the year.
-export function seasonFor(date, lat) {
-  const m = date.getMonth();
-  const north = lat >= 0;
-  if (Math.abs(lat) < 24) {
-    const k = north ? m : (m + 6) % 12;
-    if (k <= 1 || k === 11) return 'winter';
-    if (k <= 4) return 'summer';
-    if (k <= 8) return 'monsoon';
-    return 'autumn';
-  }
-  const k = north ? m : (m + 6) % 12;
-  if (k <= 1 || k === 11) return 'winter';
-  if (k <= 4) return 'spring';
-  if (k <= 7) return 'summer';
-  return 'autumn';
-}
-
 // Diwali moves with the lunar calendar (Lakshmi Puja dates)
 const DIWALI = { 2026: [10, 8], 2027: [9, 29], 2028: [9, 17], 2029: [10, 5], 2030: [9, 26] };
 
@@ -135,28 +109,3 @@ export function holidayFor(date) {
   if (m === 10 && d >= 24) return 'halloween';
   return null;
 }
-
-export const HOLIDAY_NAMES = { christmas: 'Christmas', newyear: 'New Year', halloween: 'Halloween', diwali: 'Diwali' };
-
-// Gameplay effect of each weather: speed, gravity and score multipliers
-export const WEATHER_FX = {
-  clear: { speed: 1, gravity: 1, score: 1 },
-  cloudy: { speed: 1, gravity: 1, score: 1 },
-  rain: { speed: 1.06, gravity: 1, score: 1.1 },
-  storm: { speed: 1.06, gravity: 1, score: 1.25 },
-  snow: { speed: 0.97, gravity: 0.85, score: 1.1 },
-  fog: { speed: 1, gravity: 1, score: 1.2 },
-  blossom: { speed: 1, gravity: 1, score: 1 },
-  aurora: { speed: 1, gravity: 1, score: 1 },
-};
-
-// Shop charms -> weather
-export const CHARMS = {
-  sunny: { kind: 'clear', intensity: 0, label: 'Sunny' },
-  rain: { kind: 'rain', intensity: 0.8, label: 'Rain' },
-  snow: { kind: 'snow', intensity: 0.8, label: 'Snow' },
-  storm: { kind: 'storm', intensity: 1, label: 'Thunderstorm' },
-  fog: { kind: 'fog', intensity: 1, label: 'Fog' },
-  blossom: { kind: 'blossom', intensity: 0.8, label: 'Blossom' },
-  aurora: { kind: 'aurora', intensity: 1, label: 'Aurora' },
-};

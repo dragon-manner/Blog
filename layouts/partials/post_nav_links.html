@@ -1,18 +1,7 @@
-{{- /* Previous / next post. Overrides PaperMod (which labels with the file name) */ -}}
-{{- $pages := where site.RegularPages "Type" "in" site.Params.mainSections }}
-{{- if and (gt (len $pages) 1) (in $pages . ) }}
-<nav class="paginav" aria-label="More posts">
-  {{- with $pages.Next . }}
-  <a class="prev" href="{{ .Permalink }}">
-    <span class="title">← Newer post</span>
-    <span>{{ .Title }}{{ if .Params.price }} <img src="{{ "sprites/lock.svg" | absURL }}" alt="(locked)" width="10" height="10">{{ end }}</span>
-  </a>
-  {{- end }}
-  {{- with $pages.Prev . }}
-  <a class="next" href="{{ .Permalink }}">
-    <span class="title">Older post →</span>
-    <span>{{ .Title }}{{ if .Params.price }} <img src="{{ "sprites/lock.svg" | absURL }}" alt="(locked)" width="10" height="10">{{ end }}</span>
-  </a>
-  {{- end }}
+{{- /* Previous / next post, staying inside the same world */ -}}
+{{- if or .NextInSection .PrevInSection }}
+<nav class="paginav" aria-label="More in {{ .CurrentSection.Title }}">
+  {{- with .NextInSection }}<a class="prev" href="{{ .RelPermalink }}"><small>Newer</small>{{ .Title }}</a>{{ end }}
+  {{- with .PrevInSection }}<a class="next" href="{{ .RelPermalink }}"><small>Older</small>{{ .Title }}</a>{{ end }}
 </nav>
 {{- end }}

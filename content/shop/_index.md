@@ -1,4 +1,4 @@
 ---
-title: "Item Shop"
-description: "Spend the coins you earn on skins, trails, power-ups and weather for the runner, reading tools for the blog, and palettes for the whole site."
+title: "Shop"
+description: "Spend your coins on a new look for the game."
 ---

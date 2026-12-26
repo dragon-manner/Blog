@@ -1,0 +1,55 @@
+{{- /* Programming: a tiling Linux desktop. One terminal listing the posts, two small windows beside it. */ -}}
+{{- define "main" }}
+{{- $pages := .Paginate .RegularPages.ByDate.Reverse }}
+{{- $words := 0 }}{{ range .RegularPages }}{{ $words = add $words .WordCount }}{{ end }}
+{{- $tags := slice }}{{ range .RegularPages }}{{ range .Params.tags }}{{ $tags = $tags | append . }}{{ end }}{{ end }}
+<div class="desk-top">
+  <section class="win is-active" style="view-transition-name: world-programming" aria-labelledby="pg-title">
+    <p class="win-bar"><span>~/programming</span></p>
+    <div class="win-body">
+      <p class="cmd"><b>$</b> cd programming</p>
+      <h1 id="pg-title">{{ .Title }}</h1>
+      <p class="pg-desc"># {{ .Description }}</p>
+      <p class="cmd"><b>$</b> ls -l --sort=time</p>
+      {{- with $pages.Pages }}
+      <ol class="ls">
+        {{- range . }}
+        <li data-path="{{ .RelPermalink }}">
+          <a href="{{ .RelPermalink }}">
+            <span class="ls-meta"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "02 Jan 2006" }}</time><span>{{ .ReadingTime }} min</span></span>
+            <span class="ls-name">{{ .Title }}</span>
+            {{- with .Description }}<span class="ls-desc">{{ . }}</span>{{ end }}
+          </a>
+        </li>
+        {{- end }}
+      </ol>
+      {{- else }}
+      <p class="ls-none">total 0. Nothing written here yet.</p>
+      {{- end }}
+      {{- partial "pager.html" $pages }}
+      <p class="cmd"><b>$</b> <span class="caret" aria-hidden="true"></span></p>
+    </div>
+  </section>
+  <aside class="win win-side" aria-label="About this section">
+    <p class="win-bar"><span>fetch</span></p>
+    <div class="win-body">
+      <dl class="fetch">
+        <div><dt>host</dt><dd>{{ site.Title }}</dd></div>
+        <div><dt>user</dt><dd>{{ site.Params.author }}</dd></div>
+        <div><dt>posts</dt><dd>{{ len .RegularPages }}</dd></div>
+        <div><dt>words</dt><dd>{{ lang.FormatNumber 0 $words }}</dd></div>
+        {{- with (index .RegularPages.ByDate.Reverse 0) }}
+        <div><dt>last</dt><dd>{{ .Date.Format "2 Jan 2006" }}</dd></div>
+        {{- end }}
+      </dl>
+      <p class="fetch-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></p>
+    </div>
+  </aside>
+  {{- with uniq $tags }}
+  <nav class="win win-tags" aria-label="Tags">
+    <p class="win-bar"><span>tags</span></p>
+    <div class="win-body"><ul>{{ range sort . }}<li><a href="{{ printf "tags/%s/" (urlize .) | relURL }}">{{ . }}</a></li>{{ end }}</ul></div>
+  </nav>
+  {{- end }}
+</div>
+{{- end }}

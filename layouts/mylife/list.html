@@ -1,0 +1,28 @@
+{{- /* My Life: a dot-grid notebook with a photo taped in and dated entries down the page */ -}}
+{{- define "main" }}
+{{- $pages := .Paginate .RegularPages.ByDate.Reverse }}
+<div class="notebook" style="view-transition-name: world-mylife">
+  <header class="nb-head">
+    <div>
+      <h1>{{ .Title }}</h1>
+      <p>{{ .Description }}</p>
+    </div>
+    <figure class="polaroid"><img src="{{ "images/shelf.webp" | relURL }}" width="560" height="622" alt="Two shelves of books with a trailing plant" decoding="async"><figcaption>My shelf</figcaption></figure>
+  </header>
+  {{- with $pages.Pages }}
+  <ol class="entries">
+    {{- range . }}
+    <li data-path="{{ .RelPermalink }}">
+      <a href="{{ .RelPermalink }}">
+        <time datetime="{{ .Date.Format "2006-01-02" }}"><b>{{ .Date.Format "2" }}</b> {{ .Date.Format "Jan" }}<small>{{ .Date.Format "2006" }}</small></time>
+        <span class="en-text"><span class="en-title">{{ .Title }}</span>{{ with .Description }}<span class="en-desc">{{ . }}</span>{{ end }}</span>
+      </a>
+    </li>
+    {{- end }}
+  </ol>
+  {{- else }}
+  <p class="nb-empty">Nothing written here yet. The first entry goes on this page.</p>
+  {{- end }}
+  {{- partial "pager.html" $pages }}
+</div>
+{{- end }}
