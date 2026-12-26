@@ -1,0 +1,9 @@
+{{- /* A painting or engraving inside a post, with its credit underneath. The file sits in the post's own folder.
+       {{< painting src="forest.webp" title="The Dark Forest" by="Gustave Doré, 1861" alt="What the picture shows" >}} */ -}}
+{{- $src := .Get "src" }}
+{{- with .Page.Resources.Get $src }}
+<figure class="painting{{ if gt .Height .Width }} is-tall{{ end }}">
+  <img src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="{{ $.Get "alt" }}" loading="lazy" decoding="async">
+  <figcaption><cite>{{ $.Get "title" }}</cite>, {{ $.Get "by" }}</figcaption>
+</figure>
+{{- else }}{{ errorf "painting: %s not found next to %s" $src .Page.File.Path }}{{ end }}
