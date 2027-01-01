@@ -167,7 +167,8 @@ button#theme-toggle:focus-visible { outline: 3px solid currentColor; outline-off
 .code-copy:hover, .code-copy.is-done { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .post-content .code-block :is(.highlight, pre) { margin: 0; background: none !important; border: 0; border-radius: 0; }
 .post-content .code-block pre code { display: block; padding: 0.95rem 1.1rem 1.05rem !important; font-size: 0.88rem; line-height: 1.7; color: var(--code-ink); background: none !important; border-radius: 0; overflow-x: auto; }
-.code-block.is-wrap pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.post-content :is(code, pre code) { word-break: normal; overflow-wrap: anywhere; }   /* the theme cuts words in half */
+.code-block.is-wrap pre code { white-space: pre-wrap; }
 
 /* Notes */
 .callout { margin: 1.7em 0; padding: 1rem 1.2rem 1.1rem; font-size: 0.98em; background: var(--inset, transparent); border: 1px solid var(--line); border-radius: var(--radius); }
@@ -223,22 +224,48 @@ button#theme-toggle:focus-visible { outline: 3px solid currentColor; outline-off
   ::view-transition-group(*) { animation-duration: 0.42s; animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1); }
 }
 
-/* ---------- Phones ---------- */
+/* ---------- Phones and tablets ----------
+   Anything you tap is about 44px tall here; the text inside keeps its size. */
 @media (max-width: 860px) {
   #menu { display: none; }
-  .menu-btn { display: block; }
+  .menu-btn { display: block; height: 2.75rem; }
+  button#theme-toggle { width: 2.75rem; height: 2.75rem; }
+  .logo { padding-block: 0.4rem; }
+  .post-kicker { margin-bottom: 0.3rem; padding: 0.5rem 0.75rem 0.5rem 0; }
+  .read-tools button { min-width: 2.9rem; min-height: 2.75rem; }
+  .code-copy { min-height: 2.5rem; padding-inline: 0.9rem; }
+  .post-tags a { padding: 0.45rem 0.85rem; }
+  .author-links a, .foot-links a { padding-block: 0.6rem; }
+  .pager a { padding-block: 0.6rem; }
+  .footer { align-items: center; }
 }
 @media (max-width: 767px) {
   :root { --gap: 1.1rem; }
+  .main { min-height: calc(100svh - var(--header-height) - 14.5rem); padding-bottom: 2.75rem; }   /* short pages fit the screen, footer and all */
   .post-single { margin-top: 1.25rem; }
   .post-header .post-description { font-size: 1.1rem; }
   .post-content .flow-steps { grid-auto-flow: row; gap: 1.4rem; }
   .flow-step + .flow-step::before { content: "↓"; left: 0; top: -1.45rem; }
-  .author-card { grid-template-columns: 6.5rem minmax(0, 1fr); gap: 1rem; align-items: start; }
+  .glance dl { gap: 0.55rem; }
+  .glance dl > div { display: grid; grid-template-columns: 6.25rem minmax(0, 1fr); gap: 0.75rem; align-items: baseline; }
+  .post-content .code-block pre code { padding: 0.8rem 1rem 0.9rem !important; }
+  .post-footer { margin-top: 2.25rem; }
+  /* photo beside the name and the bio, links on their own line under both */
+  .author-card { grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0 1rem; align-items: start; }
+  .author-card > div:last-child { display: contents; }
+  .author-pic { grid-row: 1 / span 2; }
+  .author-bio { margin: 0.1rem 0 0; line-height: 1.5; }
+  .author-links { grid-column: 1 / -1; column-gap: 1.5rem; margin-top: 0.6rem; }
   .paginav { grid-template-columns: 1fr; }
   .paginav .next { grid-column: auto; text-align: left; }
-  .footer { display: grid; justify-content: start; }
-  .foot-links { column-gap: 0.8rem; }
+  .footer { display: grid; gap: 0.25rem; padding-block: 1.25rem 1.5rem; }
+  .foot-links { display: grid; grid-template-columns: repeat(3, max-content); gap: 0 1.75rem; }
+  .foot-links a { min-width: 2.75rem; }
+  .foot-made a { display: inline-block; padding-block: 0.5rem; }
+}
+@media (max-width: 860px) and (max-height: 480px) {   /* a phone on its side: the menu in two columns */
+  .sheet-menu { width: min(34rem, calc(100vw - 2.5rem)); }
+  .sheet-menu ul { grid-template-columns: 1fr 1fr; margin-bottom: 0.5rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

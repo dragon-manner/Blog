@@ -101,7 +101,10 @@
   [data-world="books"] .main { padding-inline: 0.6rem; }
   .volume { grid-template-columns: minmax(0, 1fr); min-height: 0; padding: 7px 8px 9px; }
   .leaf-title, .leaf-contents { box-shadow: inset 26px 0 26px -22px var(--gutter); }
-  .leaf-contents { border-top: 1px solid var(--line); min-height: 18rem; }
+  .leaf-contents { border-top: 1px solid var(--line); min-height: 18rem; padding-inline: 1.4rem 1.25rem; }
+  .contents a { gap: 0.35rem; padding-block: 0.3rem; }
+  .ct-title { text-wrap: balance; }
+  .ct-dots { min-width: 1rem; }
   .cover { inset: 0; }
   .title-page .imprint { margin-top: 2rem; }
   .shelf { margin-top: 3rem; }

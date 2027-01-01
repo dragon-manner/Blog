@@ -73,11 +73,9 @@
   .g-box { width: calc(100% - 8px); padding-inline: 1rem; }
   .g-box p { font-size: 1.05rem; }
   .g-play { min-width: 6.5rem; }
-  .g-stages { gap: 0.35rem; width: 100%; }
-  .g-stages li { flex: 1; }
+  .g-box .g-btn { padding-inline: 0.85rem; }
+  .g-stages { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; width: 100%; }   /* two rows, each button big enough for a thumb */
   .g-stages button { width: 100%; }
-  .g-stages b { font-size: 0.98rem; }
-  .g-stages u { width: 5px; height: 5px; }
   .g-hud { grid-template-columns: 1fr auto; gap: 0.6rem; }
   .g-mid { grid-column: 1 / 3; grid-row: 2; }
   .g-stage { display: none; }

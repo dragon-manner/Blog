@@ -96,19 +96,20 @@ a.ed-tab:hover { color: var(--ink); text-decoration: underline; text-underline-o
 [data-world="programming"] .post-content h2 .h-kicker { letter-spacing: 0; }
 [data-world="programming"] .author-pic img { border-radius: 8px; }
 
-/* the deck is wider than the screen above it: never let it make the page scroll sideways */
+/* The deck leans toward you, so its near edge is wider than the screen above it. On smaller screens it
+   leans less, so that edge and its corners stay on the page. */
 @media (max-width: 1240px) { [data-world="programming"] .main { overflow-x: clip; } }
+@media (max-width: 1100px) { .lap-deck { transform: perspective(7500px) rotateX(56deg); } }
 @media (max-width: 767px) {
   [data-world="programming"] .main { padding-inline: 0.5rem; }
   .lap-lid { padding: 0.45rem 0.45rem 0.6rem; border-radius: 12px 12px 4px 4px; }
   .ed { padding: var(--lh) 0.9rem var(--lh) 2.6rem; }
   .ed-lines { width: 1.9rem; font-size: 0.7rem; }
   .ls a { margin: 0 -0.9rem 0 -2.6rem; padding: 0 0.9rem 0 2.6rem; }
-  .ls .ls-name { font-size: 1.25rem; }
-  .lap-deck { height: 16.5rem; margin-bottom: -7.5rem; padding: 0.9rem 0.6rem; gap: 0.7rem; border-radius: 4px 4px 14px 14px; }
+  .ls .ls-name { font-size: 1.25rem; text-wrap: balance; }
+  .ed-tab { padding-block: 0.6rem 0.65rem; }
+  .lap-deck { height: 15.5rem; margin-bottom: -6.5rem; padding: 0.9rem 0.6rem; gap: 0.7rem; border-radius: 4px 4px 14px 14px; transform: perspective(14000px) rotateX(56deg); }
   .keys, .keys p { gap: 4px; }
   .keys kbd { flex-basis: 9%; height: 2.4rem; font-size: 0.85rem; border-radius: 5px; }
   .pad { height: 3.6rem; }
-  [data-world="programming"] .footer { font-size: 0.84rem; }
-  [data-world="programming"] .foot-links { column-gap: 0.7rem; }
 }

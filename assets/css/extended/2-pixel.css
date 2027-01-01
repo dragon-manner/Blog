@@ -238,34 +238,51 @@
 #searchResults li { background: var(--surface); border: 3px solid var(--edge); border-radius: 0; color: var(--ink); }
 #searchResults :is(.focus, li:hover) { background: var(--accent); color: var(--on-accent); }
 
+@media (hover: none) { .dm-photo { top: -1.4rem; } .dm-tape { left: 1.75rem; } }   /* nothing to hover with: leave the photo showing */
+@media (max-width: 860px) {
+  .door-gamedev .door-note b { width: fit-content; margin-top: 0.6rem; padding: 0.15rem 0.6rem; font-family: var(--pixel); color: #fff; background: #20223f; opacity: 1; }   /* on a plate: the hills behind it are busy */
+}
 @media (max-width: 767px) {
   .px-heading { margin: 3rem 0 1.1rem; font-size: 1.7rem; }
   .door-grid { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
-  .door:nth-child(n) { grid-column: auto; min-height: 13.5rem; }
-  .door-gamedev:nth-child(n) { min-height: 16.5rem; }
-  .card a { grid-template-columns: minmax(0, 1fr); }
-  .card-art { min-height: 7.5rem; }
-  .card-text { padding: 1.1rem 1.1rem 1.25rem; }
-  .card-title { font-size: 1.3rem; }
-  .about { grid-template-columns: minmax(0, 1fr); margin-top: 1.75rem; }
+  .door:nth-child(n) { grid-column: auto; min-height: 12.5rem; }
+  .door-gamedev:nth-child(n) { min-height: 15.5rem; }
+  /* A card: the picture is a tile in the corner beside the title, and the text runs full width under both */
+  .card a, .feature { grid-template-columns: 4.75rem minmax(0, 1fr); align-items: start; }
+  .card-text { display: contents; }
+  .card-art, .feature .card-art { grid-row: 1 / span 2; align-self: stretch; min-height: 5.5rem; padding: 0; }
+  .card-art img, .feature .card-art img { width: 64px; }
+  .card-kicker { padding: 0.75rem 0.6rem 0 0.8rem; line-height: 1.3; }
+  .feature .card-kicker { font-size: 1.05rem; }
+  .card-title, .feature .card-title { padding: 0.2rem 0.6rem 0.8rem 0.8rem; font-size: 1.2rem; line-height: 1.2; }
+  .card-desc { grid-column: 1 / -1; padding: 0.85rem 1rem 0; border-top: 2px solid var(--line); }
+  .card .card-meta { grid-column: 1 / -1; padding: 0.5rem 1rem 1rem; }
+  .feature-end { grid-column: 1 / -1; gap: 0.5rem 1rem; margin: 0; padding: 0.8rem 1rem 1.1rem; }
+  .feature-end .card-meta { gap: 0.9rem; }
+  .about { grid-template-columns: minmax(0, 1fr); margin-top: 1.5rem; }
+  [data-world="home"] .page-header { margin: 1.75rem 0 1.1rem; }
+  .terms-tags a { padding-block: 0.5rem; }
+  .shop { margin-top: 1.75rem; }
   .hero .scene { --px: 2px; --g: 48; --tree-x: -1.5rem; }
-  .hero-in { flex-direction: column; justify-content: flex-start; gap: 1rem; min-height: 0; padding-top: 1.1rem; }
-  .hero .g-logo { font-size: clamp(3.6rem, 19vw, 5.5rem); }
-  .hero-box { margin-top: 1rem; font-size: 1.05rem; }
-  .billboard { width: 8.5rem; margin: 0.5rem 6px calc(48 * 2px + 17px); }
+  .hero-in { flex-direction: column; justify-content: flex-start; gap: 0.9rem; min-height: 0; padding-top: 1rem; }
+  .hero .g-logo { font-size: clamp(3rem, 16vw, 5rem); }
+  .hero-box { margin-top: 0.9rem; padding: 0.8rem 1rem 0.4rem; font-size: 1.02rem; line-height: 1.45; }
+  .hero-box a { margin-top: 0; padding-block: 0.55rem; }
+  .billboard { width: 7rem; margin: 0 6px calc(48 * 2px + 17px); }
   .billboard::before, .billboard::after { width: 8px; height: 16px; background: linear-gradient(90deg, #0d0c1c 2px, #96603f 2px 4px, #7a4a34 4px 6px, #0d0c1c 6px); }
   .latest { margin-top: -3.6rem; }
-  .feature { grid-template-columns: minmax(0, 1fr); }
-  .feature .card-art { min-height: 0; padding: 0.9rem 0 0.7rem; }
-  .feature .card-art img { width: 96px; }
-  .feature .card-text { padding: 1rem 1.1rem 1.25rem; }
   .hero-404 .hero-in { min-height: 34rem; }
   .dl-stickers .st-braces { display: none; } .dl-stickers .st-face { right: 1.6rem; }
   .dl-stickers .st-works { top: 1.7rem; right: auto; left: 1.4rem; }
-  .door-programming:nth-child(n) { min-height: 15.5rem; }
-  .door-mylife { padding-left: 4rem; }
-  .dm-photo { width: 7rem; right: 1.1rem; top: -1rem; }
+  .door-programming:nth-child(n) { min-height: 14rem; }
+  /* No hovering on a phone, so the photo already sticks out of the page */
+  .door-mylife { margin-top: 2.5rem; padding-left: 4rem; }
+  .dm-photo { width: 7rem; right: 1.25rem; top: -3.1rem; }
+  .dm-tape { left: 1.5rem; width: 5.5rem; }
   .goods li { grid-template-columns: 3.75rem minmax(0, 1fr) 6.25rem; gap: 0.75rem; }
   .goods[data-kind="trail"] li { grid-template-columns: 6rem minmax(0, 1fr) 6.25rem; }
   .goods p { font-size: 0.95rem; }
+}
+@media (min-width: 560px) and (max-width: 767px) {   /* big phones on their side and small tablets */
+  .about { grid-template-columns: 15rem minmax(0, 1fr); gap: 1.75rem; }
 }
